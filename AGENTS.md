@@ -12,5 +12,5 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Spec: `docs/PRD.md` (source of truth). Phases: `docs/BUILD-PLAN.md`. Read both before building.
 - Owner is new to coding: explain each step in plain words, build in small vertical slices, commit after each working phase.
 - Secrets live only in `.env.local` (git-ignored). Never print, log or commit key values.
-- Inputs are mixed Korean/English. Models: `claude-haiku-5-5` (classify, read images), `claude-sonnet-5-5` (develop, research).
+- Inputs are mixed Korean/English. AI runs on the Gemini API free tier ($0 budget). All AI calls go through `src/lib/ai` with `AI_PROVIDER` (gemini now, claude later). Check current free model IDs in Google's docs before coding. No confidential client/participant data.
 - Claude Code and Codex both work here: one builds, the other reviews. Don't edit the same files at once.

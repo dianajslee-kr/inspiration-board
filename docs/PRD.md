@@ -8,6 +8,24 @@ The board is a **long-running idea repository**: a place she keeps adding to for
 
 **Rule:** once v1 works, the board gets at most **1 build session per month**. Build time goes to whatever comes out of the Next to Build queue.
 
+## Cost: $0 to run (decided 2026-11-06)
+Personal project → everything runs on free plans. Upgrade only if the app proves worth it.
+
+| Piece | Plan | Free limits to know (checked 2026-11-06) |
+|---|---|---|
+| GitHub | Free | — |
+| Vercel | Hobby (free, personal use) | — |
+| Supabase | Free | 500 MB database · **1 GB file storage, 50 MB max per file** · 5 GB egress/month · 2 active projects · **pauses after 1 week of no activity** (one click to un-pause; no data lost) |
+| AI brain | **Gemini API free tier** (key from Google AI Studio, personal Google account, no card) | Daily request limits per model, shown in AI Studio. No free Google Search grounding on Gemini 3+ models. |
+
+**Diana's subscriptions (Gemini Plus, Claude Max) do not cover API use.** They are for chatting and building. Claude Max = build the app in Claude Code (until it ends). Gemini Plus = manual deep research in the Gemini app.
+
+**Swappable brain:** all AI calls go through one module (`src/lib/ai`). `AI_PROVIDER=gemini` today; switching to `claude` later = add Claude credit + change one setting. Prompts and JSON output shapes stay the same.
+
+**Free-tier data rule:** on the unpaid Gemini API, Google uses submitted content to improve its products and human reviewers may read it. Google's terms say not to send sensitive, confidential or personal information. → **No confidential client or participant data in the board.** (Paid tier removes this.)
+
+**Storage rule:** images are resized/compressed before upload (target under 500 KB each) so 1 GB lasts thousands of screenshots.
+
 ## User
 Diana (solo founder, UX researcher, bilingual KR/EN). Single-user now; designed so multi-user is possible later.
 
@@ -107,7 +125,8 @@ Hard gates → money rubric score → conviction shown beside it → Leaderboard
 **Skills to adapt into framework prompts:** gochal, assumption-mapper, so-what-checker, ideo-method-cards, consulting, deep-research, ai-research-partner, research-question-sharpener, gap-analysis. Until the app has Develop, run them directly in Claude Code on real ideas.
 
 ## Research this (one feature, one brief)
-**Trigger:** on demand from the item or hover card; automatically when excitement is 4 or higher. **Daily cap: 20 runs** (editable).
+**Phase A ($0, now):** the app has a **"Copy research prompt"** button. It builds a ready-made prompt from the item, why-answer and themes. Diana runs it in Claude Code (while Max lasts) or Gemini Deep Research (Plus), then pastes the result back into the item's brief fields. Same sections and rules as below.
+**Phase B (after upgrade):** in-app **Research this** with web search. Trigger: on demand from the item or hover card; automatically when excitement is 4 or higher. **Daily cap: 20 runs** (editable).
 **Search languages: English + Korean only.** No Traditional Chinese / Taiwan sources.
 
 **Steps:** plan 3–5 queries and show them → web search (about 30–60 seconds, with progress) → brief → you rate each section.
@@ -296,8 +315,9 @@ capture_keys
 |---|---|
 | App | Next.js + TypeScript + Tailwind |
 | Database, auth (Google), image storage | Supabase (Postgres + Auth + Storage) |
-| Classify + read images | Claude Haiku 5.5 (`claude-haiku-5-5`) |
-| Develop voices, Research this | Claude Sonnet 5.5 (`claude-sonnet-5-5`) with web search |
+| Classify, read images, why-question, Develop voices | **Gemini API free tier**: a current free Flash model (confirm exact model ID in AI Studio at build time) |
+| Research this | Phase A: manual via Claude Code / Gemini app. Phase B: in-app with web search after upgrade |
+| Upgrade option | Claude Haiku 5.5 (classify) + Sonnet 5.5 (develop, research) via `AI_PROVIDER=claude` |
 | Canvas | React Flow (MIT) |
 | Similarity (later) | Embeddings + pgvector |
 | Backup | Notion API |
