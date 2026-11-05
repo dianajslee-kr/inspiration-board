@@ -1,0 +1,43 @@
+# Build plan (v2, merged 2026-11-06)
+
+Project folder: `~/Claude/Projects/D-Insight/inspiration-board`. Full spec: `docs/PRD.md`.
+
+## Before Phase 0: Diana sets up (about 20 min)
+1. **GitHub** account.
+2. **Supabase** project `inspiration-board` (closest region; save the DB password).
+3. **Anthropic API key** at console.anthropic.com; set a $10/month spend limit.
+4. **Vercel**: sign in with GitHub.
+Google sign-in (Google Cloud OAuth client) is set up together in Phase 1.
+Keys go into `.env.local` by Diana herself, never in chat, never committed.
+Mac already has Node 22 + Git. No other CLIs are needed (we use the web dashboards + npx).
+
+## Session 1: Capture + auto-tagging (F1, basic triage)
+**Goal:** capture a note or screenshot from iPhone or laptop, see it tagged in KR/EN, with the why-answer saved on it.
+
+| Phase | Build | Learn | Done when |
+|---|---|---|---|
+| 0. Setup (~20 min) | Next.js app, git, Supabase connection, `.env.local` | How the pieces connect; secrets stay out of git | App runs at localhost |
+| 1. Schema + auth (~40 min) | Core tables: `items`, `attachments`, `sources`, `tags` (EN/KO labels, Type + Lens seeded), `item_tags`, `themes`, `item_themes`, `links`, `capture_keys`; Storage bucket; **Google sign-in** | Why the schema comes first; how sign-in works | Tables visible; you can sign in with Google |
+| 2. Capture (~50 min) | Quick-capture page: text box; **image upload (must-have): drag/paste/photo picker/camera, several images per item, HEIC→JPG, resize**; thumbnails; link-only saves with best-effort preview + Instagram/Threads embed; `/api/capture` endpoint that accepts a capture key | Reading/writing data; file uploads; one door, many keys | A note, a bare Instagram link, **and** a 3-screenshot item all persist after refresh |
+| 3. Auto-classify (~45 min) | Haiku reads text + images (KR/EN) → title, summary, Type, Lens, Topic, Signal tags | Structured JSON prompts; sending images to Claude | Items, incl. screenshots, are tagged within seconds |
+| 3b. Why-question (~25 min) | Pop-up with item-specific question; save answer; re-tag; hover card (why, date, themes) | Human-in-the-loop design | Hover shows why you saved it |
+| 4. Triage list (~30 min) | Accept/edit/remove tags; filter by Type/Lens | Editing AI output | Fix a wrong tag in one click |
+| 5. Ship (~20 min) | GitHub → Vercel; add to iPhone home screen; bookmarklet | The deploy loop | Works on your phone and laptop |
+
+About 4 hours. If short on time, Phase 4 moves to Session 2. Phases 0–3b are the core.
+
+## Later sessions
+| Session | Build |
+|---|---|
+| **2** | **iOS Shortcut "Save to Board"** (share sheet: link + screenshot + Why?), then the **unified canvas**: sticky notes colored by Type, affinity groups = themes, drag to regroup, draw links, free-idea notes, table drawer |
+| **3** | **Develop:** framework library, Write / AI draft / Ask me, Challenger + Expander, conviction check |
+| **4** | **Research this:** query plan → web search (EN + KR only) → brief with verdict, competitors, suggested scores; daily cap; refresh |
+| **5** | **Rank + Promote:** hard gates, money rubric, conviction side by side, score history, Leaderboard, promoted 1-page brief, Next to Build queue, Notion backup + brief export |
+| **6** | **Keep it alive:** weekly review, resurfacing, decay, AI-suggested links, clusters → Develop; Instagram export import; bulk notes import; email forwarding |
+| **Then** | 2 weeks of using it with real ideas → retro. After v1: at most 1 board session per month. |
+
+## Working with Claude Code + Codex
+One builds, the other reviews. E.g. Claude Code builds a slice → Codex reviews the diff. Never both editing the same files at once. Commit after every phase that works.
+
+## Where to talk about this project
+The main chat "💡 Inspiration Feed & Board discovery". Update this file and PRD.md from there only.

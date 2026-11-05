@@ -7,3 +7,10 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Project: Inspiration Feed & Board
+- Spec: `docs/PRD.md` (source of truth). Phases: `docs/BUILD-PLAN.md`. Read both before building.
+- Owner is new to coding: explain each step in plain words, build in small vertical slices, commit after each working phase.
+- Secrets live only in `.env.local` (git-ignored). Never print, log or commit key values.
+- Inputs are mixed Korean/English. Models: `claude-haiku-5-5` (classify, read images), `claude-sonnet-5-5` (develop, research).
+- Claude Code and Codex both work here: one builds, the other reviews. Don't edit the same files at once.
