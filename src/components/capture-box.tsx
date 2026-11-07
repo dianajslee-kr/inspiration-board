@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/client";
 import { detectCapture } from "@/lib/capture/detect";
 import { prepareFile, MAX_FILE_BYTES } from "@/lib/capture/prepare-image";
 import { afterCapture } from "@/app/actions";
+import { WhyPrompt } from "./why-prompt";
 
 type Picked = { file: File; preview: string };
 
@@ -21,6 +22,7 @@ export function CaptureBox() {
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const saving = status !== null;
+  const [justSaved, setJustSaved] = useState<{ id: string; question: string | null; loading: boolean } | null>(null);
 
   function addFiles(list: FileList | File[]) {
     const accepted: Picked[] = [];
@@ -95,8 +97,16 @@ export function CaptureBox() {
       setFiles([]);
       setStatus(null);
       router.refresh();
-      // Link preview (and AI tagging in Phase 3) run after the save, in the background.
-      afterCapture(item.id).then(() => router.refresh()).catch(() => {});
+      // Ask "why?" right away; the Capture agent tailors the question in a few seconds.
+      setJustSaved({ id: item.id, question: null, loading: true });
+      afterCapture(item.id)
+        .then(({ whyQuestion }) => {
+          setJustSaved((cur) => (cur && cur.id === item.id ? { ...cur, question: whyQuestion, loading: false } : cur));
+          router.refresh();
+        })
+        .catch(() =>
+          setJustSaved((cur) => (cur && cur.id === item.id ? { ...cur, loading: false } : cur)),
+        );
     } catch (e) {
       setStatus(null);
       setError(e instanceof Error ? e.message : "Something went wrong.");
@@ -190,6 +200,20 @@ export function CaptureBox() {
         </div>
       </div>
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+      {justSaved && (
+        <div className="mt-3">
+          <WhyPrompt
+            key={justSaved.id}
+            itemId={justSaved.id}
+            question={justSaved.question}
+            loadingQuestion={justSaved.loading}
+            onDone={() => {
+              setJustSaved(null);
+              router.refresh();
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 }

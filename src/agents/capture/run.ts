@@ -28,6 +28,8 @@ export async function runCaptureAgent(db: SupabaseClient, itemId: string) {
     const byId = new Map(tags.map((t) => [t.id, t]));
     const lensTop = tags.filter((t) => t.kind === "lens" && !t.parent_id);
     const topics = tags.filter((t) => t.kind === "topic");
+    const { data: themeRows } = await db.from("themes").select("id, name").eq("user_id", item.user_id);
+    const themes = (themeRows ?? []) as { id: string; name: string }[];
 
     // ---- build what the AI sees ----
     const attachments = [...(item.attachments ?? [])].sort((a, b) => a.position - b.position).slice(0, MAX_IMAGES);
@@ -44,6 +46,7 @@ export async function runCaptureAgent(db: SupabaseClient, itemId: string) {
         `NUMBER OF IMAGES: ${attachments.length}`,
         `ALLOWED LENSES AND SUB-TAGS:\n${lensList}`,
         `EXISTING TOPICS (reuse when possible): ${topics.map((t) => t.name_en).join(", ") || "(none yet)"}`,
+        `EXISTING THEMES (reuse exactly when they fit): ${themes.map((t) => t.name).join(" | ") || "(none yet)"}`,
       ].join("\n\n"),
     });
     for (const [i, a] of attachments.entries()) {
@@ -122,14 +125,36 @@ export async function runCaptureAgent(db: SupabaseClient, itemId: string) {
     const keptIds = new Set((kept ?? []).map((k) => k.tag_id));
     const unique = [...new Map(rows.map((x) => [x.tag_id, x])).values()].filter((x) => !keptIds.has(x.tag_id));
     if (unique.length) {
-      await db.from("item_tags").insert(
+      await db.from("item_tags").upsert(
         unique.map((x) => ({
           item_id: item.id,
           tag_id: x.tag_id,
           origin: "ai",
           confidence: Math.max(0, Math.min(1, x.confidence ?? 0.5)),
         })),
+        { onConflict: "item_id,tag_id", ignoreDuplicates: true },
       );
+    }
+
+    // Themes: replace earlier AI suggestions, keep ones Diana confirmed or added.
+    await db.from("item_themes").delete().eq("item_id", item.id).eq("origin", "ai").eq("confirmed", false);
+    for (const th of (r.themes ?? []).slice(0, 2)) {
+      const name = th.name.trim();
+      if (!name) continue;
+      let theme = themes.find((x) => x.name.toLowerCase() === name.toLowerCase());
+      if (!theme) {
+        const { data: created } = await db
+          .from("themes")
+          .insert({ user_id: item.user_id, name, origin: "ai" })
+          .select("id, name")
+          .single();
+        if (!created) continue;
+        theme = created;
+        themes.push(created);
+      }
+      await db
+        .from("item_themes")
+        .upsert({ item_id: item.id, theme_id: theme.id, origin: "ai" }, { onConflict: "item_id,theme_id", ignoreDuplicates: true });
     }
 
     await db
@@ -138,7 +163,8 @@ export async function runCaptureAgent(db: SupabaseClient, itemId: string) {
         title: r.title?.slice(0, 120) || null,
         summary: r.summary || null,
         language: r.language,
-        why_question: item.why_answer ? null : r.why_question || null,
+        // Keep the question she already answered; only write a new one if still unanswered.
+        ...(item.why_answer ? {} : { why_question: r.why_question || null }),
         ai_status: "done",
         ai_error: null,
         stage: item.stage === "raw" ? "enriched" : item.stage,

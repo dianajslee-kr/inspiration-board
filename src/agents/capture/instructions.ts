@@ -40,7 +40,12 @@ WHAT YOU RETURN (JSON only, following the schema)
    Good: "이 글에서 어떤 점이 눈에 띄었나요?" / "What made this stand out to you?"
    Bad: "What app would you build to solve this?" (leading, assumes intent)
    If she already gave a why answer, return "".
-10. confidence (0 to 1) on type, each lens and each topic. If the item is only a bare link
+10. themes: 0 to 2 THEMES = why this matters to Diana personally (her long-running interests),
+    e.g. "Foreigners settling in Korea", "Validation as a service", "K-culture for global fans".
+    Base themes mainly on her WHY ANSWER. If there is no why answer, return themes only when
+    the item clearly fits an EXISTING theme; otherwise return [].
+    REUSE an existing theme name exactly when it fits. Short names, in English.
+11. confidence (0 to 1) on type, each lens and each topic. If the item is only a bare link
     with no readable preview and no images, keep confidences low (under 0.4).
 
 RULES

@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { embedUrl } from "@/lib/capture/detect";
 import { retagItem } from "@/app/actions";
 import { TagChips, type TagView } from "./tag-chips";
+import { WhyPrompt } from "./why-prompt";
 
 export type ItemView = {
   id: string;
@@ -21,7 +22,9 @@ export type ItemView = {
   ai_error: string | null;
   why_question: string | null;
   why_answer: string | null;
+  why_answered_at: string | null;
   tags: TagView[];
+  themes: { id: string; name: string }[];
   attachments: { id: string; storage_path: string; mime_type: string | null; kind: string; url: string | null }[];
 };
 
@@ -48,6 +51,8 @@ export function ItemCard({ item }: { item: ItemView }) {
   const [showEmbed, setShowEmbed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [tagging, setTagging] = useState(false);
+  const [askWhy, setAskWhy] = useState(false);
+  const [showWhy, setShowWhy] = useState(false);
 
   async function retag() {
     setTagging(true);
@@ -76,7 +81,7 @@ export function ItemCard({ item }: { item: ItemView }) {
   }
 
   return (
-    <article className={`rounded-2xl border border-stone-200 bg-white p-4 ${busy ? "opacity-50" : ""}`}>
+    <article className={`group relative rounded-2xl border border-stone-200 bg-white p-4 ${busy ? "opacity-50" : ""}`}>
       <div className="mb-2 flex items-center gap-2 text-xs text-stone-400">
         {item.source_platform && (
           <span className="rounded-full bg-stone-100 px-2 py-0.5 text-stone-600">
@@ -93,10 +98,66 @@ export function ItemCard({ item }: { item: ItemView }) {
         {!tagging && item.ai_status === "done" && (
           <button onClick={retag} className="text-stone-300 hover:text-stone-600">· re-tag</button>
         )}
-        <button onClick={remove} className="ml-auto text-stone-300 hover:text-red-600" aria-label="Delete item">
+        {item.why_answer ? (
+          <button
+            onClick={() => setShowWhy((v) => !v)}
+            className="ml-auto rounded-full bg-stone-100 px-2 py-0.5 text-stone-600 hover:bg-stone-200"
+          >
+            Why
+          </button>
+        ) : (
+          item.ai_status === "done" && (
+            <button
+              onClick={() => setAskWhy((v) => !v)}
+              className="ml-auto rounded-full bg-amber-100 px-2 py-0.5 text-amber-800 hover:bg-amber-200"
+            >
+              why?
+            </button>
+          )
+        )}
+        <button
+          onClick={remove}
+          className={`${item.why_answer || item.ai_status === "done" ? "" : "ml-auto"} text-stone-300 hover:text-red-600`}
+          aria-label="Delete item"
+        >
           Delete
         </button>
       </div>
+
+      {item.why_answer && (
+        <div
+          className={`absolute right-3 top-10 z-10 w-72 rounded-xl border border-stone-200 bg-white p-3 text-sm shadow-lg ${
+            showWhy ? "block" : "hidden md:group-hover:block"
+          }`}
+        >
+          <p className="text-xs text-stone-400">Why I saved it · {date}</p>
+          <p className="mt-1 whitespace-pre-wrap text-stone-800">{item.why_answer}</p>
+          {item.themes.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1">
+              {item.themes.map((t) => (
+                <span key={t.id} className="rounded-full bg-violet-50 px-2 py-0.5 text-xs text-violet-800">
+                  {t.name}
+                </span>
+              ))}
+            </div>
+          )}
+          {item.source_url && <p className="mt-2 truncate text-xs text-stone-400">{hostOf(item.source_url)}</p>}
+        </div>
+      )}
+
+      {askWhy && !item.why_answer && (
+        <div className="mb-2">
+          <WhyPrompt
+            compact
+            itemId={item.id}
+            question={item.why_question}
+            onDone={(answered) => {
+              setAskWhy(false);
+              if (answered) router.refresh();
+            }}
+          />
+        </div>
+      )}
 
       {item.title && <h3 className="font-medium text-stone-900">{item.title}</h3>}
       {item.summary && <p className="mb-1 text-sm text-stone-500">{item.summary}</p>}

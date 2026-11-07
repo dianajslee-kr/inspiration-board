@@ -21,6 +21,7 @@ export type CaptureResult = {
   topics: { name_en: string; name_ko: string; confidence: number }[];
   signals: (typeof SIGNALS)[number][];
   why_question: string;
+  themes: { name: string; confidence: number }[];
 };
 
 export const CAPTURE_SCHEMA = {
@@ -72,6 +73,15 @@ export const CAPTURE_SCHEMA = {
     },
     signals: { type: "array", items: { type: "string", enum: [...SIGNALS] } },
     why_question: { type: "string" },
+    themes: {
+      type: "array",
+      maxItems: 2,
+      items: {
+        type: "object",
+        properties: { name: { type: "string" }, confidence: { type: "number" } },
+        required: ["name", "confidence"],
+      },
+    },
   },
-  required: ["images", "title", "summary", "language", "type", "type_confidence", "lenses", "topics", "signals", "why_question"],
+  required: ["images", "title", "summary", "language", "type", "type_confidence", "lenses", "topics", "signals", "why_question", "themes"],
 } as const;

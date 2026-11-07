@@ -8,7 +8,7 @@ export async function ItemList() {
   const { data: items, error } = await supabase
     .from("items")
     .select(
-      "id, created_at, raw_content, source_url, source_type, source_platform, preview, title, summary, ai_status, ai_error, why_question, why_answer, item_tags(origin, confidence, confirmed, tags(id, name_en, name_ko, kind, parent_id, color)), attachments(id, storage_path, mime_type, kind, position)",
+      "id, created_at, raw_content, source_url, source_type, source_platform, preview, title, summary, ai_status, ai_error, why_question, why_answer, item_tags(origin, confidence, confirmed, tags(id, name_en, name_ko, kind, parent_id, color)), item_themes(origin, themes(id, name)), why_answered_at, attachments(id, storage_path, mime_type, kind, position)",
     )
     .neq("stage", "archived")
     .order("created_at", { ascending: false })
@@ -38,6 +38,9 @@ export async function ItemList() {
         return t ? { ...t, origin: it.origin, confidence: it.confidence, confirmed: it.confirmed } : null;
       })
       .filter((t): t is NonNullable<typeof t> => t !== null),
+    themes: (i.item_themes ?? [])
+      .map((it) => (Array.isArray(it.themes) ? it.themes[0] : it.themes))
+      .filter((t): t is { id: string; name: string } => !!t),
     attachments: (i.attachments ?? [])
       .sort((a, b) => a.position - b.position)
       .map((a) => ({ ...a, url: urlByPath.get(a.storage_path) ?? null })),
