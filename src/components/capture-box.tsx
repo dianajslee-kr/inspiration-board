@@ -13,10 +13,11 @@ import { WhyPrompt } from "./why-prompt";
 
 type Picked = { file: File; preview: string };
 
-export function CaptureBox() {
+export function CaptureBox({ initialText = "", popup = false }: { initialText?: string; popup?: boolean } = {}) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initialText);
+  const [closedMsg, setClosedMsg] = useState(false);
   const [files, setFiles] = useState<Picked[]>([]);
   const [dragging, setDragging] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
@@ -200,6 +201,7 @@ export function CaptureBox() {
         </div>
       </div>
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+      {closedMsg && <p className="mt-2 text-sm text-emerald-700">Saved ✓ You can close this window.</p>}
       {justSaved && (
         <div className="mt-3">
           <WhyPrompt
@@ -210,6 +212,10 @@ export function CaptureBox() {
             onDone={() => {
               setJustSaved(null);
               router.refresh();
+              if (popup) {
+                setClosedMsg(true);
+                setTimeout(() => window.close(), 600);
+              }
             }}
           />
         </div>

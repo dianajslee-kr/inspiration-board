@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { NewKeyForm, RevokeButton } from "./key-controls";
+import { Bookmarklet } from "./bookmarklet";
 
 async function KeyList() {
   const supabase = await createClient();
@@ -34,6 +35,16 @@ export default function SettingsPage() {
     <main className="mx-auto w-full max-w-2xl px-4 py-6">
       <Link href="/" className="text-sm text-stone-500 hover:text-stone-900">← Back</Link>
       <h1 className="mt-3 text-xl font-semibold text-stone-900">Settings</h1>
+      <section className="mt-6 rounded-2xl border border-stone-200 bg-white p-5">
+        <h2 className="font-medium text-stone-900">Browser button (bookmarklet)</h2>
+        <p className="mt-1 text-sm text-stone-500">
+          Drag this button to your bookmarks bar (show it with Cmd+Shift+B). On any page, click it to save
+          that page. Select some text first to include it.
+        </p>
+        <div className="mt-3">
+          <Bookmarklet />
+        </div>
+      </section>
       <section className="mt-6 rounded-2xl border border-stone-200 bg-white p-5">
         <h2 className="font-medium text-stone-900">Capture keys</h2>
         <p className="mt-1 text-sm text-stone-500">

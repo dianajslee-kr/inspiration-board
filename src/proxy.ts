@@ -30,7 +30,13 @@ export async function proxy(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
-  const isPublic = path.startsWith("/login") || path.startsWith("/auth") || path.startsWith("/api/capture");
+  const isPublic =
+    path.startsWith("/login") ||
+    path.startsWith("/auth") ||
+    path.startsWith("/api/capture") ||
+    path === "/manifest.webmanifest" ||
+    path.startsWith("/icon") ||
+    path.startsWith("/apple-icon");
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";

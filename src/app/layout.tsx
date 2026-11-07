@@ -15,7 +15,10 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Inspiration Board",
   description: "Capture, connect and develop ideas",
+  appleWebApp: { capable: true, title: "Board", statusBarStyle: "default" },
 };
+
+export const viewport = { themeColor: "#fafaf9" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
