@@ -36,6 +36,19 @@ These are Diana's four criteria. No tag-accuracy or "N items promoted" targets.
 3. **It brings fresh insight.** Research briefs show things she didn't know. She rates each section *new to me / already knew / irrelevant*.
 4. **Confidence and excitement.** A conviction check (excitement 1–5; worth developing yes / not yet / no) shows a few ideas she'd happily spend evenings on.
 
+## AI agents (one job each)
+Each phase's AI is a **named agent** with its own instruction file in `src/agents/<name>/` (prompt + JSON output shape). All call the swappable brain in `src/lib/ai`. Diana can read and improve one agent at a time.
+
+| Agent | Phase | Kind | What it does |
+|---|---|---|---|
+| **Capture agent** | F1 | Single AI call, automatic on save | Reads text + screenshots (KR/EN), writes title/summary, Type/Lens/Topic/Signal tags, the tailored why-question; re-tags when the why-answer arrives |
+| **Connect agent** | F2 | Single call, automatic | Places new notes near similar ones, suggests theme groups and dotted links |
+| **Develop agent** | F3 | Conversation, on request | Fills framework fields (AI draft / Ask me); Challenger + Expander voices |
+| **Research agent** | F3b | **Full agent** (multi-step, uses tools), on request | Plans queries → searches the web (EN + KR) → reads sources → checks every claim has a source → writes the brief, competitors, verdict and suggested scores |
+| **Rank agent** | F4 | Single call, on request | Suggests gate answers and rubric scores from linked evidence; Diana confirms |
+
+Only the Research agent is a full agent: it is the only job that needs several steps and tools. The rest are single calls, which keeps them fast and inside the free daily limits.
+
 ## Pipeline
 `Capture → Connect → Enrich (AI) → Develop → Research → Rank → Promote`
 Stages: `raw → enriched → developing → ranked → promoted` (or `archived`).
@@ -125,7 +138,7 @@ Hard gates → money rubric score → conviction shown beside it → Leaderboard
 **Skills to adapt into framework prompts:** gochal, assumption-mapper, so-what-checker, ideo-method-cards, consulting, deep-research, ai-research-partner, research-question-sharpener, gap-analysis. Until the app has Develop, run them directly in Claude Code on real ideas.
 
 ## Research this (one feature, one brief)
-**Phase A ($0, now):** the app has a **"Copy research prompt"** button. It builds a ready-made prompt from the item, why-answer and themes. Diana runs it in Claude Code (while Max lasts) or Gemini Deep Research (Plus), then pastes the result back into the item's brief fields. Same sections and rules as below.
+**Phase A ($0, now): Research agent runs in Claude Code.** A project skill (`/research-item`) acts as the full Research agent: it reads the item, why-answer and themes from Supabase, searches and reads the web, applies the rules below, and writes the brief, competitors and verdict back into the database, where the app shows them. Uses Diana's Claude subscription, not the API. After Claude Max ends, the same instruction file can run in another agent tool she has (e.g. Gemini's command-line tool; check its free limits then). Fallback: a **"Copy research prompt"** button in the app for running it by hand in any chat.
 **Phase B (after upgrade):** in-app **Research this** with web search. Trigger: on demand from the item or hover card; automatically when excitement is 4 or higher. **Daily cap: 20 runs** (editable).
 **Search languages: English + Korean only.** No Traditional Chinese / Taiwan sources.
 
@@ -316,7 +329,7 @@ capture_keys
 | App | Next.js + TypeScript + Tailwind |
 | Database, auth (Google), image storage | Supabase (Postgres + Auth + Storage) |
 | Classify, read images, why-question, Develop voices | **Gemini API free tier**: a current free Flash model (confirm exact model ID in AI Studio at build time) |
-| Research this | Phase A: manual via Claude Code / Gemini app. Phase B: in-app with web search after upgrade |
+| Research agent | Phase A: full agent as a Claude Code skill writing to Supabase ($0). Phase B: in-app agent with web search after upgrade |
 | Upgrade option | Claude Haiku 5.5 (classify) + Sonnet 5.5 (develop, research) via `AI_PROVIDER=claude` |
 | Canvas | React Flow (MIT) |
 | Similarity (later) | Embeddings + pgvector |
