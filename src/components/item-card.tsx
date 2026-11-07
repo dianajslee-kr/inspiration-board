@@ -1,0 +1,143 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+import { embedUrl } from "@/lib/capture/detect";
+
+export type ItemView = {
+  id: string;
+  created_at: string;
+  raw_content: string | null;
+  source_url: string | null;
+  source_type: string;
+  source_platform: string | null;
+  preview: { title?: string; description?: string; image?: string; site?: string } | null;
+  title: string | null;
+  ai_status: string;
+  why_answer: string | null;
+  attachments: { id: string; storage_path: string; mime_type: string | null; kind: string; url: string | null }[];
+};
+
+const PLATFORM_LABEL: Record<string, string> = {
+  instagram: "Instagram",
+  threads: "Threads",
+  notion: "Notion",
+  kakaotalk: "KakaoTalk",
+  line: "LINE",
+  email: "Email",
+  web: "Web",
+};
+
+function hostOf(url: string) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
+export function ItemCard({ item }: { item: ItemView }) {
+  const router = useRouter();
+  const [showEmbed, setShowEmbed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const embed = embedUrl(item.source_url);
+  const textWithoutLink =
+    item.raw_content && item.source_url ? item.raw_content.replace(item.source_url, "").trim() : item.raw_content;
+  const date = new Date(item.created_at).toLocaleString("ko-KR", {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+  async function remove() {
+    if (!confirm("Delete this item and its images? This can't be undone.")) return;
+    setBusy(true);
+    const supabase = createClient();
+    const paths = item.attachments.map((a) => a.storage_path);
+    if (paths.length) await supabase.storage.from("captures").remove(paths);
+    await supabase.from("items").delete().eq("id", item.id);
+    router.refresh();
+  }
+
+  return (
+    <article className={`rounded-2xl border border-stone-200 bg-white p-4 ${busy ? "opacity-50" : ""}`}>
+      <div className="mb-2 flex items-center gap-2 text-xs text-stone-400">
+        {item.source_platform && (
+          <span className="rounded-full bg-stone-100 px-2 py-0.5 text-stone-600">
+            {PLATFORM_LABEL[item.source_platform] ?? item.source_platform}
+          </span>
+        )}
+        <span>{date}</span>
+        {item.ai_status === "pending" && <span className="text-stone-400">· not tagged yet</span>}
+        <button onClick={remove} className="ml-auto text-stone-300 hover:text-red-600" aria-label="Delete item">
+          Delete
+        </button>
+      </div>
+
+      {item.title && <h3 className="font-medium text-stone-900">{item.title}</h3>}
+      {textWithoutLink && <p className="whitespace-pre-wrap text-[15px] text-stone-800">{textWithoutLink}</p>}
+
+      {item.source_url && (
+        <div className="mt-2 overflow-hidden rounded-xl border border-stone-200">
+          <a href={item.source_url} target="_blank" rel="noreferrer" className="flex gap-3 p-3 hover:bg-stone-50">
+            {item.preview?.image && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={item.preview.image} alt="" className="h-16 w-16 shrink-0 rounded-lg object-cover" referrerPolicy="no-referrer" />
+            )}
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium text-stone-800">
+                {item.preview?.title ?? hostOf(item.source_url)}
+              </p>
+              {item.preview?.description && (
+                <p className="line-clamp-2 text-xs text-stone-500">{item.preview.description}</p>
+              )}
+              {!item.preview && <p className="truncate text-xs text-stone-400">{item.source_url}</p>}
+            </div>
+          </a>
+          {embed && (
+            <div className="border-t border-stone-200">
+              <button
+                onClick={() => setShowEmbed((v) => !v)}
+                className="w-full px-3 py-2 text-left text-xs text-stone-500 hover:bg-stone-50"
+              >
+                {showEmbed ? "Hide post" : "Show post"}
+              </button>
+              {showEmbed && (
+                <iframe src={embed} className="h-[560px] w-full border-0" loading="lazy" title="Embedded post" />
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {item.attachments.length > 0 && (
+        <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
+          {item.attachments.map((a) =>
+            a.kind === "pdf" ? (
+              <a
+                key={a.id}
+                href={a.url ?? "#"}
+                target="_blank"
+                rel="noreferrer"
+                className="flex h-28 w-24 shrink-0 items-center justify-center rounded-lg border border-stone-200 bg-stone-50 text-xs text-stone-500"
+              >
+                PDF
+              </a>
+            ) : (
+              <a key={a.id} href={a.url ?? "#"} target="_blank" rel="noreferrer" className="shrink-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={a.url ?? ""} alt="" className="h-28 w-auto max-w-[200px] rounded-lg border border-stone-200 object-cover" />
+              </a>
+            ),
+          )}
+        </div>
+      )}
+
+      {item.source_url && !item.preview && item.attachments.length === 0 && !textWithoutLink && (
+        <p className="mt-2 text-xs text-amber-700">Add a screenshot for better tagging</p>
+      )}
+    </article>
+  );
+}

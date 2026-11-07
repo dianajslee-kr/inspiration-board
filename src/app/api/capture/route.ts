@@ -1,0 +1,90 @@
+// The "one door" for captures that don't come from the signed-in web page:
+// iPhone Shortcut, bookmarklet, and later email forwarding.
+//
+// POST /api/capture
+//   Header:  Authorization: Bearer ibk_...   (your capture key)
+//   Body:    multipart/form-data  — text, url, why, image (one or more files)
+//        or  application/json     — { text, url, why }
+import { NextResponse } from "next/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { hashKey } from "@/lib/capture/keys";
+import { detectCapture } from "@/lib/capture/detect";
+import { fetchLinkPreview } from "@/lib/capture/link-preview";
+
+const MAX_BYTES = 10 * 1024 * 1024;
+
+export async function POST(request: Request) {
+  const auth = request.headers.get("authorization") ?? "";
+  const key = auth.replace(/^Bearer\s+/i, "").trim();
+  if (!key.startsWith("ibk_")) return NextResponse.json({ error: "Missing capture key" }, { status: 401 });
+
+  const db = createAdminClient();
+  const { data: keyRow } = await db
+    .from("capture_keys")
+    .select("id, user_id, revoked_at")
+    .eq("key_hash", hashKey(key))
+    .maybeSingle();
+  if (!keyRow || keyRow.revoked_at) return NextResponse.json({ error: "Invalid capture key" }, { status: 401 });
+
+  let text = "";
+  let url = "";
+  let why = "";
+  const files: File[] = [];
+  const type = request.headers.get("content-type") ?? "";
+  if (type.includes("multipart/form-data")) {
+    const form = await request.formData();
+    text = String(form.get("text") ?? "");
+    url = String(form.get("url") ?? "");
+    why = String(form.get("why") ?? "");
+    for (const v of form.getAll("image")) if (v instanceof File && v.size > 0) files.push(v);
+  } else {
+    const body = await request.json().catch(() => ({}));
+    text = String(body.text ?? "");
+    url = String(body.url ?? "");
+    why = String(body.why ?? "");
+  }
+
+  const combined = [text, url && !text.includes(url) ? url : ""].filter(Boolean).join("\n");
+  if (!combined.trim() && files.length === 0)
+    return NextResponse.json({ error: "Nothing to save" }, { status: 400 });
+
+  const fields = detectCapture(combined, files.length);
+  const { data: item, error } = await db
+    .from("items")
+    .insert({
+      ...fields,
+      user_id: keyRow.user_id,
+      ...(why.trim() ? { why_answer: why.trim(), why_answered_at: new Date().toISOString() } : {}),
+    })
+    .select("id")
+    .single();
+  if (error || !item) return NextResponse.json({ error: error?.message ?? "Save failed" }, { status: 500 });
+
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i];
+    if (f.size > MAX_BYTES) continue;
+    const ext = (f.name.split(".").pop() || f.type.split("/")[1] || "jpg").toLowerCase().replace("jpeg", "jpg");
+    const path = `${keyRow.user_id}/${item.id}/${i}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
+    const { error: upErr } = await db.storage
+      .from("captures")
+      .upload(path, f, { contentType: f.type || "image/jpeg" });
+    if (upErr) continue;
+    await db.from("attachments").insert({
+      item_id: item.id,
+      user_id: keyRow.user_id,
+      storage_path: path,
+      mime_type: f.type || "image/jpeg",
+      kind: f.type === "application/pdf" ? "pdf" : "screenshot",
+      position: i,
+    });
+  }
+
+  await db.from("capture_keys").update({ last_used_at: new Date().toISOString() }).eq("id", keyRow.id);
+
+  if (fields.source_url) {
+    const preview = await fetchLinkPreview(fields.source_url);
+    if (preview) await db.from("items").update({ preview }).eq("id", item.id);
+  }
+
+  return NextResponse.json({ ok: true, id: item.id });
+}
