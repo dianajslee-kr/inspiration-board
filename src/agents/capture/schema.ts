@@ -1,0 +1,77 @@
+// CAPTURE AGENT: the exact answer shape the AI must return.
+export const TYPES = [
+  "App Concept",
+  "Observed Problem",
+  "Market Trend",
+  "Business Model",
+  "Signal/Evidence",
+  "Inspiration",
+] as const;
+export const LENSES = ["Aesthetics", "Customer Insight", "Global", "Monetization", "Tech/AI"] as const;
+export const SIGNALS = ["pain", "spend", "workaround", "trend"] as const;
+
+export type CaptureResult = {
+  images: { index: number; extracted_text: string; diagram_description: string; image_description: string }[];
+  title: string;
+  summary: string;
+  language: "ko" | "en" | "mixed";
+  type: (typeof TYPES)[number];
+  type_confidence: number;
+  lenses: { lens: (typeof LENSES)[number]; sub_tags: string[]; confidence: number }[];
+  topics: { name_en: string; name_ko: string; confidence: number }[];
+  signals: (typeof SIGNALS)[number][];
+  why_question: string;
+};
+
+export const CAPTURE_SCHEMA = {
+  type: "object",
+  properties: {
+    images: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          index: { type: "integer" },
+          extracted_text: { type: "string" },
+          diagram_description: { type: "string" },
+          image_description: { type: "string" },
+        },
+        required: ["index", "extracted_text", "diagram_description", "image_description"],
+      },
+    },
+    title: { type: "string" },
+    summary: { type: "string" },
+    language: { type: "string", enum: ["ko", "en", "mixed"] },
+    type: { type: "string", enum: [...TYPES] },
+    type_confidence: { type: "number" },
+    lenses: {
+      type: "array",
+      maxItems: 3,
+      items: {
+        type: "object",
+        properties: {
+          lens: { type: "string", enum: [...LENSES] },
+          sub_tags: { type: "array", items: { type: "string" } },
+          confidence: { type: "number" },
+        },
+        required: ["lens", "sub_tags", "confidence"],
+      },
+    },
+    topics: {
+      type: "array",
+      maxItems: 5,
+      items: {
+        type: "object",
+        properties: {
+          name_en: { type: "string" },
+          name_ko: { type: "string" },
+          confidence: { type: "number" },
+        },
+        required: ["name_en", "name_ko", "confidence"],
+      },
+    },
+    signals: { type: "array", items: { type: "string", enum: [...SIGNALS] } },
+    why_question: { type: "string" },
+  },
+  required: ["images", "title", "summary", "language", "type", "type_confidence", "lenses", "topics", "signals", "why_question"],
+} as const;

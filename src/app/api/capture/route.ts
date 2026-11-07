@@ -5,11 +5,12 @@
 //   Header:  Authorization: Bearer ibk_...   (your capture key)
 //   Body:    multipart/form-data  — text, url, why, image (one or more files)
 //        or  application/json     — { text, url, why }
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { hashKey } from "@/lib/capture/keys";
 import { detectCapture } from "@/lib/capture/detect";
 import { fetchLinkPreview } from "@/lib/capture/link-preview";
+import { runCaptureAgent } from "@/agents/capture/run";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 
@@ -81,10 +82,14 @@ export async function POST(request: Request) {
 
   await db.from("capture_keys").update({ last_used_at: new Date().toISOString() }).eq("id", keyRow.id);
 
-  if (fields.source_url) {
-    const preview = await fetchLinkPreview(fields.source_url);
-    if (preview) await db.from("items").update({ preview }).eq("id", item.id);
-  }
+  // Answer the phone right away; preview + AI tagging finish in the background.
+  after(async () => {
+    if (fields.source_url) {
+      const preview = await fetchLinkPreview(fields.source_url);
+      if (preview) await db.from("items").update({ preview }).eq("id", item.id);
+    }
+    await runCaptureAgent(db, item.id);
+  });
 
   return NextResponse.json({ ok: true, id: item.id });
 }

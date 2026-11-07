@@ -1,13 +1,14 @@
 // Inbox: newest captures first. Server component (reads with your sign-in).
 import { createClient } from "@/lib/supabase/server";
 import { ItemCard, type ItemView } from "./item-card";
+import { TagPendingButton } from "./tag-pending-button";
 
 export async function ItemList() {
   const supabase = await createClient();
   const { data: items, error } = await supabase
     .from("items")
     .select(
-      "id, created_at, raw_content, source_url, source_type, source_platform, preview, title, ai_status, why_answer, attachments(id, storage_path, mime_type, kind, position)",
+      "id, created_at, raw_content, source_url, source_type, source_platform, preview, title, summary, ai_status, ai_error, why_question, why_answer, item_tags(origin, confidence, confirmed, tags(id, name_en, name_ko, kind, parent_id, color)), attachments(id, storage_path, mime_type, kind, position)",
     )
     .neq("stage", "archived")
     .order("created_at", { ascending: false })
@@ -31,13 +32,21 @@ export async function ItemList() {
 
   const views: ItemView[] = items.map((i) => ({
     ...i,
+    tags: (i.item_tags ?? [])
+      .map((it) => {
+        const t = Array.isArray(it.tags) ? it.tags[0] : it.tags;
+        return t ? { ...t, origin: it.origin, confidence: it.confidence, confirmed: it.confirmed } : null;
+      })
+      .filter((t): t is NonNullable<typeof t> => t !== null),
     attachments: (i.attachments ?? [])
       .sort((a, b) => a.position - b.position)
       .map((a) => ({ ...a, url: urlByPath.get(a.storage_path) ?? null })),
   }));
 
+  const waiting = items.filter((i) => i.ai_status !== "done").length;
   return (
     <div className="flex flex-col gap-3">
+      {waiting > 0 && <TagPendingButton count={waiting} />}
       {views.map((item) => (
         <ItemCard key={item.id} item={item} />
       ))}

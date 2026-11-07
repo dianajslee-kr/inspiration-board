@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { embedUrl } from "@/lib/capture/detect";
+import { retagItem } from "@/app/actions";
+import { TagChips, type TagView } from "./tag-chips";
 
 export type ItemView = {
   id: string;
@@ -14,8 +16,12 @@ export type ItemView = {
   source_platform: string | null;
   preview: { title?: string; description?: string; image?: string; site?: string } | null;
   title: string | null;
+  summary: string | null;
   ai_status: string;
+  ai_error: string | null;
+  why_question: string | null;
   why_answer: string | null;
+  tags: TagView[];
   attachments: { id: string; storage_path: string; mime_type: string | null; kind: string; url: string | null }[];
 };
 
@@ -41,6 +47,14 @@ export function ItemCard({ item }: { item: ItemView }) {
   const router = useRouter();
   const [showEmbed, setShowEmbed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [tagging, setTagging] = useState(false);
+
+  async function retag() {
+    setTagging(true);
+    await retagItem(item.id);
+    setTagging(false);
+    router.refresh();
+  }
   const embed = embedUrl(item.source_url);
   const textWithoutLink =
     item.raw_content && item.source_url ? item.raw_content.replace(item.source_url, "").trim() : item.raw_content;
@@ -70,13 +84,23 @@ export function ItemCard({ item }: { item: ItemView }) {
           </span>
         )}
         <span>{date}</span>
-        {item.ai_status === "pending" && <span className="text-stone-400">· not tagged yet</span>}
+        {(tagging || item.ai_status === "pending") && <span className="text-stone-400">· tagging…</span>}
+        {!tagging && item.ai_status === "failed" && (
+          <button onClick={retag} className="text-amber-700 hover:underline" title={item.ai_error ?? ""}>
+            · tagging failed, retry
+          </button>
+        )}
+        {!tagging && item.ai_status === "done" && (
+          <button onClick={retag} className="text-stone-300 hover:text-stone-600">· re-tag</button>
+        )}
         <button onClick={remove} className="ml-auto text-stone-300 hover:text-red-600" aria-label="Delete item">
           Delete
         </button>
       </div>
 
       {item.title && <h3 className="font-medium text-stone-900">{item.title}</h3>}
+      {item.summary && <p className="mb-1 text-sm text-stone-500">{item.summary}</p>}
+      {item.tags.length > 0 && <TagChips tags={item.tags} />}
       {textWithoutLink && <p className="whitespace-pre-wrap text-[15px] text-stone-800">{textWithoutLink}</p>}
 
       {item.source_url && (
