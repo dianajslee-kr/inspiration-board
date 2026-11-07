@@ -37,7 +37,8 @@ export async function POST(request: Request) {
     text = String(form.get("text") ?? "");
     url = String(form.get("url") ?? "");
     why = String(form.get("why") ?? "");
-    for (const v of form.getAll("image")) if (v instanceof File && v.size > 0) files.push(v);
+    // Accept files under any field name (iPhone Shortcuts may send "image", "image[]", "file"…).
+    for (const [, v] of form.entries()) if (v instanceof File && v.size > 0) files.push(v);
   } else {
     const body = await request.json().catch(() => ({}));
     text = String(body.text ?? "");
@@ -91,5 +92,5 @@ export async function POST(request: Request) {
     await runCaptureAgent(db, item.id);
   });
 
-  return NextResponse.json({ ok: true, id: item.id });
+  return NextResponse.json({ ok: true, id: item.id, message: "Saved to Board ✓" });
 }
