@@ -11,7 +11,8 @@ Google sign-in (Google Cloud OAuth client) is set up together in Phase 1.
 Cost: $0 (free plans only; see PRD "Cost"). Keys go into `.env.local` by Diana herself, never in chat, never committed.
 Mac already has Node 22 + Git. No other CLIs are needed (we use the web dashboards + npx).
 
-## Session 1: Capture + auto-tagging (F1, basic triage)
+## Session 1: Capture + auto-tagging (F1, basic triage) ✅ DONE 2026-11-07
+Live: https://inspiration-board-one.vercel.app (deploy: `npx vercel deploy --prod` from the project folder).
 **Goal:** capture a note or screenshot from iPhone or laptop, see it tagged in KR/EN, with the why-answer saved on it.
 
 | Phase | Build | Learn | Done when |
