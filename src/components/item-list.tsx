@@ -2,24 +2,39 @@
 import { createClient } from "@/lib/supabase/server";
 import { ItemCard, type ItemView } from "./item-card";
 import { TagPendingButton } from "./tag-pending-button";
+import { FilterBar } from "./filter-bar";
+import type { CatalogTag } from "./tag-chips";
 
-export async function ItemList() {
+export type Filters = { type?: string; lens?: string; view?: string };
+
+export async function ItemList({ filtersPromise }: { filtersPromise: Promise<Filters> }) {
+  const filters = await filtersPromise;
   const supabase = await createClient();
+  const { data: catalogRows } = await supabase
+    .from("tags")
+    .select("id, name_en, name_ko, kind, parent_id, color")
+    .order("name_en");
+  const catalog = (catalogRows ?? []) as CatalogTag[];
+  const archivedView = filters.view === "archived";
   const { data: items, error } = await supabase
     .from("items")
     .select(
       "id, created_at, raw_content, source_url, source_type, source_platform, preview, title, summary, ai_status, ai_error, why_question, why_answer, item_tags(origin, confidence, confirmed, tags(id, name_en, name_ko, kind, parent_id, color)), item_themes(origin, themes(id, name)), why_answered_at, attachments(id, storage_path, mime_type, kind, position)",
     )
-    .neq("stage", "archived")
+    .filter("stage", archivedView ? "eq" : "neq", "archived")
     .order("created_at", { ascending: false })
     .limit(100);
 
   if (error) return <p className="text-sm text-red-600">Couldn&apos;t load items: {error.message}</p>;
+  const filterBar = <FilterBar catalog={catalog} filters={filters} />;
   if (!items?.length)
     return (
-      <p className="py-10 text-center text-sm text-stone-400">
-        Nothing yet. Your first idea goes in the box above.
-      </p>
+      <>
+        {filterBar}
+        <p className="py-10 text-center text-sm text-stone-400">
+          {archivedView ? "No archived items." : "Nothing yet. Your first idea goes in the box above."}
+        </p>
+      </>
     );
 
   // Images are private, so make short-lived signed links to show them.
@@ -46,12 +61,21 @@ export async function ItemList() {
       .map((a) => ({ ...a, url: urlByPath.get(a.storage_path) ?? null })),
   }));
 
+  // Filter by Type / Lens (names), done here: fine at personal scale.
+  const shown = views.filter((v) => {
+    if (filters.type && !v.tags.some((t) => t.kind === "type" && t.name_en === filters.type)) return false;
+    if (filters.lens && !v.tags.some((t) => t.kind === "lens" && !t.parent_id && t.name_en === filters.lens)) return false;
+    return true;
+  });
+
   const waiting = items.filter((i) => i.ai_status !== "done").length;
   return (
     <div className="flex flex-col gap-3">
-      {waiting > 0 && <TagPendingButton count={waiting} />}
-      {views.map((item) => (
-        <ItemCard key={item.id} item={item} />
+      {filterBar}
+      {waiting > 0 && !archivedView && <TagPendingButton count={waiting} />}
+      {shown.length === 0 && <p className="py-6 text-center text-sm text-stone-400">No items match this filter.</p>}
+      {shown.map((item) => (
+        <ItemCard key={item.id} item={item} catalog={catalog} archived={archivedView} />
       ))}
     </div>
   );

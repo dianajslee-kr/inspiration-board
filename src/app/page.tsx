@@ -1,9 +1,9 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { CaptureBox } from "@/components/capture-box";
-import { ItemList } from "@/components/item-list";
+import { ItemList, type Filters } from "@/components/item-list";
 
-export default function Home() {
+export default function Home({ searchParams }: { searchParams: Promise<Filters> }) {
   return (
     <main className="mx-auto w-full max-w-2xl px-4 py-6">
       <header className="mb-4 flex items-center justify-between">
@@ -18,7 +18,7 @@ export default function Home() {
       <CaptureBox />
       <section className="mt-6">
         <Suspense fallback={<p className="text-sm text-stone-400">Loading your ideas…</p>}>
-          <ItemList />
+          <ItemList filtersPromise={searchParams} />
         </Suspense>
       </section>
     </main>

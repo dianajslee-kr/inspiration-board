@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { embedUrl } from "@/lib/capture/detect";
 import { retagItem } from "@/app/actions";
-import { TagChips, type TagView } from "./tag-chips";
+import { TagChips, type TagView, type CatalogTag } from "./tag-chips";
+import { setArchived } from "@/app/tag-actions";
 import { WhyPrompt } from "./why-prompt";
 
 export type ItemView = {
@@ -46,7 +47,7 @@ function hostOf(url: string) {
   }
 }
 
-export function ItemCard({ item }: { item: ItemView }) {
+export function ItemCard({ item, catalog, archived = false }: { item: ItemView; catalog: CatalogTag[]; archived?: boolean }) {
   const router = useRouter();
   const [showEmbed, setShowEmbed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -116,9 +117,20 @@ export function ItemCard({ item }: { item: ItemView }) {
           )
         )}
         <button
+          onClick={async () => {
+            setBusy(true);
+            await setArchived(item.id, !archived);
+            router.refresh();
+          }}
+          className="text-stone-300 hover:text-stone-700"
+        >
+          {archived ? "Restore" : "Archive"}
+        </button>
+        <button
           onClick={remove}
           className={`${item.why_answer || item.ai_status === "done" ? "" : "ml-auto"} text-stone-300 hover:text-red-600`}
           aria-label="Delete item"
+          title="Delete forever"
         >
           Delete
         </button>
@@ -132,9 +144,9 @@ export function ItemCard({ item }: { item: ItemView }) {
         >
           <p className="text-xs text-stone-400">Why I saved it · {date}</p>
           <p className="mt-1 whitespace-pre-wrap text-stone-800">{item.why_answer}</p>
-          {item.themes.length > 0 && (
+          {(item.themes?.length ?? 0) > 0 && (
             <div className="mt-2 flex flex-wrap gap-1">
-              {item.themes.map((t) => (
+              {(item.themes ?? []).map((t) => (
                 <span key={t.id} className="rounded-full bg-violet-50 px-2 py-0.5 text-xs text-violet-800">
                   {t.name}
                 </span>
@@ -161,7 +173,9 @@ export function ItemCard({ item }: { item: ItemView }) {
 
       {item.title && <h3 className="font-medium text-stone-900">{item.title}</h3>}
       {item.summary && <p className="mb-1 text-sm text-stone-500">{item.summary}</p>}
-      {item.tags.length > 0 && <TagChips tags={item.tags} />}
+      {((item.tags?.length ?? 0) > 0 || item.ai_status !== "pending") && (
+        <TagChips itemId={item.id} tags={item.tags ?? []} catalog={catalog} />
+      )}
       {textWithoutLink && <p className="whitespace-pre-wrap text-[15px] text-stone-800">{textWithoutLink}</p>}
 
       {item.source_url && (
