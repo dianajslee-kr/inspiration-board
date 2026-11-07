@@ -165,6 +165,7 @@ export async function runCaptureAgent(db: SupabaseClient, itemId: string) {
         language: r.language,
         // Keep the question she already answered; only write a new one if still unanswered.
         ...(item.why_answer ? {} : { why_question: r.why_question || null }),
+        why_polished: item.why_answer ? r.why_polished?.trim() || item.why_answer : null,
         ai_status: "done",
         ai_error: null,
         stage: item.stage === "raw" ? "enriched" : item.stage,

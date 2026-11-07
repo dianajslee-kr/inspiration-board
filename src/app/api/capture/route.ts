@@ -46,6 +46,16 @@ export async function POST(request: Request) {
     why = String(body.why ?? "");
   }
 
+  // Shortcuts sometimes send the *name* of a variable instead of its value. Ignore those.
+  const placeholder = /^(ask for input|provided input|shortcut input|text|why)$/i;
+  if (placeholder.test(text.trim())) text = "";
+  if (placeholder.test(why.trim())) why = "";
+  // From the image branch, any plain text (no link) is her "why" answer, not a note.
+  if (files.length > 0 && !why.trim() && text.trim() && !/https?:\/\//i.test(text)) {
+    why = text;
+    text = "";
+  }
+
   const combined = [text, url && !text.includes(url) ? url : ""].filter(Boolean).join("\n");
   if (!combined.trim() && files.length === 0)
     return NextResponse.json({ error: "Nothing to save" }, { status: 400 });

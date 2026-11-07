@@ -23,6 +23,7 @@ export type ItemView = {
   ai_error: string | null;
   why_question: string | null;
   why_answer: string | null;
+  why_polished?: string | null;
   why_answered_at: string | null;
   tags: TagView[];
   themes: { id: string; name: string }[];
@@ -143,7 +144,13 @@ export function ItemCard({ item, catalog, archived = false }: { item: ItemView; 
           }`}
         >
           <p className="text-xs text-stone-400">Why I saved it · {date}</p>
-          <p className="mt-1 whitespace-pre-wrap text-stone-800">{item.why_answer}</p>
+          <p className="mt-1 whitespace-pre-wrap text-stone-800">{item.why_polished || item.why_answer}</p>
+          {item.why_polished && item.why_polished !== item.why_answer && (
+            <details className="mt-1 text-xs text-stone-400">
+              <summary className="cursor-pointer">Your original words</summary>
+              <p className="mt-1 whitespace-pre-wrap text-stone-500">{item.why_answer}</p>
+            </details>
+          )}
           {(item.themes?.length ?? 0) > 0 && (
             <div className="mt-2 flex flex-wrap gap-1">
               {(item.themes ?? []).map((t) => (

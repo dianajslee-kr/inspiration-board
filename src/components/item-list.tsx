@@ -19,7 +19,7 @@ export async function ItemList({ filtersPromise }: { filtersPromise: Promise<Fil
   const { data: items, error } = await supabase
     .from("items")
     .select(
-      "id, created_at, raw_content, source_url, source_type, source_platform, preview, title, summary, ai_status, ai_error, why_question, why_answer, item_tags(origin, confidence, confirmed, tags(id, name_en, name_ko, kind, parent_id, color)), item_themes(origin, themes(id, name)), why_answered_at, attachments(id, storage_path, mime_type, kind, position)",
+      "id, created_at, raw_content, source_url, source_type, source_platform, preview, title, summary, ai_status, ai_error, why_question, why_answer, why_polished, item_tags(origin, confidence, confirmed, tags(id, name_en, name_ko, kind, parent_id, color)), item_themes(origin, themes(id, name)), why_answered_at, attachments(id, storage_path, mime_type, kind, position)",
     )
     .filter("stage", archivedView ? "eq" : "neq", "archived")
     .order("created_at", { ascending: false })

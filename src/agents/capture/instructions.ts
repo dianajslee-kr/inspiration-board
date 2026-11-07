@@ -45,7 +45,12 @@ WHAT YOU RETURN (JSON only, following the schema)
     Base themes mainly on her WHY ANSWER. If there is no why answer, return themes only when
     the item clearly fits an EXISTING theme; otherwise return [].
     REUSE an existing theme name exactly when it fits. Short names, in English.
-11. confidence (0 to 1) on type, each lens and each topic. If the item is only a bare link
+11. why_polished: if she gave a why answer, return it with grammar, spelling and punctuation
+    fixed so it reads naturally. Keep her language (Korean stays Korean, English stays English,
+    mixed stays mixed), her meaning, her tone and her words where possible. Do not add ideas,
+    do not summarize, do not translate. If it is already fine, return it unchanged.
+    If there is no why answer, return "".
+12. confidence (0 to 1) on type, each lens and each topic. If the item is only a bare link
     with no readable preview and no images, keep confidences low (under 0.4).
 
 RULES
