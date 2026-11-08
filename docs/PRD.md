@@ -121,6 +121,8 @@ Hard gates → money rubric score → conviction shown beside it → Leaderboard
 | Founder fit | Why me? | Unfair advantage · Care in year 2? · Who I already know |
 | Assumptions | Assumption map | Riskiest assumptions · known / unknown |
 
+*Built (Session 3): frameworks live in code (`src/agents/develop/frameworks.ts`), not a table; suggestions are rule-based by Type (no AI call). Chats are stored in `develop_messages` (thread ask / challenger / expander).*
+
 *Open: is "Theory of Knowledge" IB-style TOK, or epistemology more broadly? (Assumed IB-style.)*
 
 **Fill-in modes (per field)**

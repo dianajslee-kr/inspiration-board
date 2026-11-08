@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { embedUrl } from "@/lib/capture/detect";
@@ -119,6 +120,11 @@ export function ItemCard({ item, catalog, archived = false }: { item: ItemView; 
               why?
             </button>
           )
+        )}
+        {!archived && (
+          <Link href={`/develop/${item.id}`} className="font-medium text-stone-500 hover:text-stone-900">
+            Develop →
+          </Link>
         )}
         <button
           onClick={async () => {
