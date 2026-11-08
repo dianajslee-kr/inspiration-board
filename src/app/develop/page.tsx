@@ -4,6 +4,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { AppNav } from "@/components/app-nav";
 import { FRAMEWORKS } from "@/agents/develop/frameworks";
+import { DEVELOP_ROLES, ROLE_INFO, type Role } from "@/lib/roles";
 
 type Row = {
   id: string;
@@ -13,6 +14,7 @@ type Row = {
   stage: string;
   created_at: string;
   why_answer: string | null;
+  role: string | null;
   conviction_excitement: number | null;
   conviction_worth_it: string | null;
   item_tags: { tags: { name_en: string; kind: string; color: string | null } | null }[];
@@ -26,7 +28,7 @@ async function DevelopList() {
   const { data, error } = await supabase
     .from("items")
     .select(
-      "id, title, raw_content, source_url, stage, created_at, why_answer, conviction_excitement, conviction_worth_it, item_tags(tags(name_en, kind, color)), developments(framework_key, content)",
+      "id, title, raw_content, source_url, stage, created_at, why_answer, role, conviction_excitement, conviction_worth_it, item_tags(tags(name_en, kind, color)), developments(framework_key, content)",
     )
     .neq("stage", "archived")
     .order("created_at", { ascending: false })
@@ -40,7 +42,9 @@ async function DevelopList() {
     );
   const rows = (data ?? []) as unknown as Row[];
   const developing = rows.filter((r) => r.stage === "developing" || r.developments.some((d) => d.content));
-  const fresh = rows.filter((r) => !developing.includes(r));
+  // Only ideas, business models and evidence are worth developing. References and blueprints live in the Library.
+  const fresh = rows.filter((r) => !developing.includes(r) && DEVELOP_ROLES.includes((r.role ?? null) as Role | null));
+  const skipped = rows.filter((r) => !developing.includes(r) && !fresh.includes(r)).length;
 
   const card = (r: Row) => {
     const type = r.item_tags.map((t) => t.tags).find((t) => t?.kind === "type");
@@ -59,6 +63,7 @@ async function DevelopList() {
           </p>
           {r.why_answer && <p className="truncate text-xs text-amber-800">Why · {r.why_answer}</p>}
           <p className="mt-1 text-xs text-stone-400">
+            {r.role && ROLE_INFO[r.role as Role] ? `${ROLE_INFO[r.role as Role].icon} ${ROLE_INFO[r.role as Role].label} · ` : ""}
             {type?.name_en ?? "No type"}
             {fields > 0 &&
               ` · ${fields} answers in ${filled.size} framework${filled.size > 1 ? "s" : ""} (${[...filled]
@@ -89,6 +94,11 @@ async function DevelopList() {
       <section>
         <h2 className="mb-2 text-sm font-semibold text-stone-900">Start developing</h2>
         <div className="flex flex-col gap-2">{fresh.slice(0, 50).map(card)}</div>
+        {skipped > 0 && (
+          <p className="mt-2 text-xs text-stone-400">
+            {skipped} references and blueprints are in the <Link href="/library" className="underline">Library</Link> instead.
+          </p>
+        )}
       </section>
     </div>
   );

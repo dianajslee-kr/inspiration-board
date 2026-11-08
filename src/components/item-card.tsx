@@ -9,6 +9,8 @@ import { retagItem } from "@/app/actions";
 import { TagChips, type TagView, type CatalogTag } from "./tag-chips";
 import { setArchived } from "@/app/tag-actions";
 import { WhyPrompt } from "./why-prompt";
+import { RoleBar, type LinkOut } from "./role-bar";
+import { DEVELOP_ROLES, type Role } from "@/lib/roles";
 
 export type ItemView = {
   id: string;
@@ -31,6 +33,10 @@ export type ItemView = {
   canvas_x?: number | null;
   canvas_y?: number | null;
   pinned_by_user?: boolean;
+  role?: Role | null;
+  role_confidence?: number | null;
+  role_confirmed?: boolean;
+  links_out?: LinkOut[];
   attachments: { id: string; storage_path: string; mime_type: string | null; kind: string; url: string | null }[];
 };
 
@@ -87,7 +93,7 @@ export function ItemCard({ item, catalog, archived = false }: { item: ItemView; 
   }
 
   return (
-    <article className={`group relative rounded-2xl border border-stone-200 bg-white p-4 ${busy ? "opacity-50" : ""}`}>
+    <article id={item.id} className={`group relative scroll-mt-4 rounded-2xl border border-stone-200 bg-white p-4 ${busy ? "opacity-50" : ""}`}>
       <div className="mb-2 flex items-center gap-2 text-xs text-stone-400">
         {item.source_platform && (
           <span className="rounded-full bg-stone-100 px-2 py-0.5 text-stone-600">
@@ -121,7 +127,7 @@ export function ItemCard({ item, catalog, archived = false }: { item: ItemView; 
             </button>
           )
         )}
-        {!archived && (
+        {!archived && DEVELOP_ROLES.includes(item.role ?? null) && (
           <Link href={`/develop/${item.id}`} className="font-medium text-stone-500 hover:text-stone-900">
             Develop →
           </Link>
@@ -195,6 +201,11 @@ export function ItemCard({ item, catalog, archived = false }: { item: ItemView; 
         </p>
       )}
       {item.summary && <p className="mb-1 mt-1 text-sm text-stone-500">{item.summary}</p>}
+      {item.ai_status !== "pending" && (
+        <div className="mt-2">
+          <RoleBar itemId={item.id} role={item.role ?? null} confirmed={!!item.role_confirmed} links={item.links_out ?? []} />
+        </div>
+      )}
       {((item.tags?.length ?? 0) > 0 || item.ai_status !== "pending") && (
         <TagChips itemId={item.id} tags={item.tags ?? []} catalog={catalog} />
       )}

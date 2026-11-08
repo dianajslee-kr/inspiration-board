@@ -115,6 +115,19 @@ export const FRAMEWORKS: Framework[] = [
     ],
   },
   {
+    key: "adapt_it",
+    group: "Business",
+    name: "Adapt it",
+    fields: [
+      { key: "where_works", question: "Where does this already work, and for whom?" },
+      { key: "why_works", question: "Why does it work there?", help: "The real reason: habit, law, price, culture, timing." },
+      { key: "target_market", question: "Which market would I bring it to?", help: "KR, TW, NA, JP… and which group of people there." },
+      { key: "fit", question: "What fits there, and what doesn't?", help: "Culture, payment habits, rules, existing players." },
+      { key: "change", question: "What has to change to make it work there?" },
+      { key: "my_edge", question: "Why could I do this better than a local copycat?" },
+    ],
+  },
+  {
     key: "model_sketch",
     group: "Business",
     name: "Model sketch",
@@ -159,9 +172,15 @@ const BY_TYPE: Record<string, string[]> = {
   Inspiration: ["jtbd", "why_me", "theory_fit"],
 };
 
+// Role decides first (a business model to adapt always starts with "Adapt it").
+const BY_ROLE: Record<string, string[]> = {
+  model: ["adapt_it", "landscape", "why_me"],
+  evidence: ["how_do_we_know", "problem_framing", "demand_signals"],
+};
+
 /** 2–3 frameworks to start with, skipping ones already complete. */
-export function suggestFrameworks(type: string | undefined, filled: Map<string, number>) {
-  const base = BY_TYPE[type ?? ""] ?? ["problem_framing", "how_do_we_know", "why_me"];
+export function suggestFrameworks(type: string | undefined, filled: Map<string, number>, role?: string | null) {
+  const base = BY_ROLE[role ?? ""] ?? BY_TYPE[type ?? ""] ?? ["problem_framing", "how_do_we_know", "why_me"];
   const notDone = (k: string) => (filled.get(k) ?? 0) < (FRAMEWORK_BY_KEY.get(k)?.fields.length ?? 0);
   const picks = base.filter(notDone);
   if (picks.length < 2)

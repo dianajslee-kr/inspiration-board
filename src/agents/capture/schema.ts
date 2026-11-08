@@ -9,6 +9,7 @@ export const TYPES = [
 ] as const;
 export const LENSES = ["Aesthetics", "Customer Insight", "Global", "Monetization", "Tech/AI"] as const;
 export const SIGNALS = ["pain", "spend", "workaround", "trend"] as const;
+export const ROLES = ["reference", "idea", "model", "blueprint", "evidence"] as const;
 
 export type CaptureResult = {
   images: { index: number; extracted_text: string; diagram_description: string; image_description: string }[];
@@ -23,6 +24,8 @@ export type CaptureResult = {
   why_question: string;
   themes: { name: string; confidence: number }[];
   why_polished: string;
+  role: (typeof ROLES)[number];
+  role_confidence: number;
 };
 
 export const CAPTURE_SCHEMA = {
@@ -74,6 +77,8 @@ export const CAPTURE_SCHEMA = {
     },
     signals: { type: "array", items: { type: "string", enum: [...SIGNALS] } },
     why_question: { type: "string" },
+    role: { type: "string", enum: [...ROLES] },
+    role_confidence: { type: "number" },
     why_polished: { type: "string" },
     themes: {
       type: "array",
@@ -85,5 +90,5 @@ export const CAPTURE_SCHEMA = {
       },
     },
   },
-  required: ["images", "title", "summary", "language", "type", "type_confidence", "lenses", "topics", "signals", "why_question", "themes", "why_polished"],
+  required: ["images", "title", "summary", "language", "type", "type_confidence", "lenses", "topics", "signals", "why_question", "themes", "why_polished", "role", "role_confidence"],
 } as const;

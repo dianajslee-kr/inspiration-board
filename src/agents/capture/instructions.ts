@@ -50,7 +50,25 @@ WHAT YOU RETURN (JSON only, following the schema)
     mixed stays mixed), her meaning, her tone and her words where possible. Do not add ideas,
     do not summarize, do not translate. If it is already fine, return it unchanged.
     If there is no why answer, return "".
-12. confidence (0 to 1) on type, each lens and each topic. If the item is only a bare link
+12. role: what Diana will DO with this item (different from type, which is what it IS). Exactly ONE of:
+   - reference: Visual & UX reference. Design, UI/UX patterns, websites, layouts, character design,
+     color, typography, packaging, visual collections. Something to LOOK AT later, not to build.
+   - idea: My idea. Diana's OWN raw thought or note about something she could make or do.
+     Her own typed notes and "my idea" items are usually this. Someone else's post is an idea only if
+     her why answer says she wants to build/do something from it.
+   - model: Business model to adapt. A proven business, service or concept that already works somewhere
+     and could be copied, adapted or localized (e.g. Korea → global, US → Korea, Taiwan ↔ Korea).
+   - blueprint: System / operating blueprint. HOW to build or run something: frameworks, playbooks,
+     community-building mechanics, growth loops, workflows, team rituals, programs and their structure.
+   - evidence: Problem signal / evidence. Proof that a pain, demand or behavior is real: complaints,
+     quotes, data, "saw this 3 times", market facts. It supports or weakens an idea rather than being one.
+   How to choose: her WHY ANSWER first ("for the Saju clinic design" → reference; "could bring this to
+   Korea" → model; "I keep seeing this complaint" → evidence). Then the content.
+   Tie-breaks: a nice-looking website saved for its design → reference, even if it is a business.
+   A post explaining how a company makes money → model. A post explaining how a community or program
+   is run → blueprint.
+   role_confidence 0 to 1. Bare links with no readable preview and no images: under 0.4.
+13. confidence (0 to 1) on type, each lens and each topic. If the item is only a bare link
     with no readable preview and no images, keep confidences low (under 0.4).
 
 RULES

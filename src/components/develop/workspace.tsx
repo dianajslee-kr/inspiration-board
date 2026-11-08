@@ -37,6 +37,7 @@ export type IdeaHeader = {
   thumb: string | null;
   excitement: number | null;
   worthIt: string | null;
+  role: string | null;
 };
 
 export function DevelopWorkspace({
@@ -55,7 +56,7 @@ export function DevelopWorkspace({
     for (const d of devs) if (d.content.trim()) m.set(d.framework_key, (m.get(d.framework_key) ?? 0) + 1);
     return m;
   }, [devs]);
-  const suggested = useMemo(() => suggestFrameworks(idea.typeName ?? undefined, filled), [idea.typeName, filled]);
+  const suggested = useMemo(() => suggestFrameworks(idea.typeName ?? undefined, filled, idea.role), [idea.typeName, filled, idea.role]);
   const [fwKey, setFwKey] = useState(
     initialFramework && FRAMEWORK_BY_KEY.has(initialFramework) ? initialFramework : suggested[0] ?? FRAMEWORKS[0].key,
   );
@@ -112,6 +113,14 @@ export function DevelopWorkspace({
           {idea.summary && <p className="mt-1 text-sm text-stone-500">{idea.summary}</p>}
         </div>
       </div>
+
+      {(idea.role === "reference" || idea.role === "blueprint") && (
+        <p className="rounded-lg bg-sky-50 px-3 py-2 text-sm text-sky-900">
+          This is sorted as a <b>{idea.role === "reference" ? "reference" : "blueprint"}</b>, so it usually lives in the{" "}
+          <Link href={`/library?tab=${idea.role === "reference" ? "references" : "playbooks"}`} className="underline">Library</Link>{" "}
+          and gets linked to an idea instead of developed. You can still develop it here if it&apos;s really an idea.
+        </p>
+      )}
 
       <div className="grid gap-4 lg:grid-cols-[13rem_1fr_20rem]">
         {/* Framework library */}

@@ -5,8 +5,9 @@ import { ItemCard } from "./item-card";
 import { TagPendingButton } from "./tag-pending-button";
 import { FilterBar } from "./filter-bar";
 import { AutoRefresh } from "./auto-refresh";
+import { needsSorting } from "@/lib/roles";
 
-export type Filters = { type?: string; lens?: string; view?: string };
+export type Filters = { type?: string; lens?: string; view?: string; role?: string };
 
 export async function ItemList({ filtersPromise }: { filtersPromise: Promise<Filters> }) {
   const filters = await filtersPromise;
@@ -18,7 +19,8 @@ export async function ItemList({ filtersPromise }: { filtersPromise: Promise<Fil
   ]);
 
   if (error) return <p className="text-sm text-red-600">Couldn&apos;t load items: {error}</p>;
-  const filterBar = <FilterBar catalog={catalog} filters={filters} />;
+  const toSort = views.filter((v) => v.ai_status === "done" && needsSorting(v)).length;
+  const filterBar = <FilterBar catalog={catalog} filters={filters} toSort={toSort} />;
   if (!views.length)
     return (
       <>
@@ -31,6 +33,8 @@ export async function ItemList({ filtersPromise }: { filtersPromise: Promise<Fil
 
   // Filter by Type / Lens (names), done here: fine at personal scale.
   const shown = views.filter((v) => {
+    if (filters.role === "sort" && !needsSorting(v)) return false;
+    if (filters.role && filters.role !== "sort" && v.role !== filters.role) return false;
     if (filters.type && !v.tags.some((t) => t.kind === "type" && t.name_en === filters.type)) return false;
     if (filters.lens && !v.tags.some((t) => t.kind === "lens" && !t.parent_id && t.name_en === filters.lens)) return false;
     return true;

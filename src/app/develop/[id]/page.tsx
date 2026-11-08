@@ -15,7 +15,7 @@ async function Workspace({ paramsPromise, searchPromise }: {
     supabase
       .from("items")
       .select(
-        "id, title, summary, raw_content, source_url, preview, why_answer, why_polished, conviction_excitement, conviction_worth_it, item_tags(tags(name_en, kind, color)), attachments(storage_path, kind, position)",
+        "id, title, summary, raw_content, source_url, preview, role, why_answer, why_polished, conviction_excitement, conviction_worth_it, item_tags(tags(name_en, kind, color)), attachments(storage_path, kind, position)",
       )
       .eq("id", id)
       .maybeSingle(),
@@ -56,6 +56,7 @@ async function Workspace({ paramsPromise, searchPromise }: {
     thumb,
     excitement: item.conviction_excitement,
     worthIt: item.conviction_worth_it,
+    role: item.role ?? null,
   };
 
   return (

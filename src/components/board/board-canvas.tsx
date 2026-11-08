@@ -29,6 +29,7 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { afterCapture } from "@/app/actions";
 import { ItemCard, type ItemView } from "@/components/item-card";
+import { ROLE_INFO } from "@/lib/roles";
 import type { CatalogTag } from "@/components/tag-chips";
 import { AutoRefresh } from "@/components/auto-refresh";
 
@@ -86,7 +87,10 @@ function NoteCard({ data, selected }: NodeProps<NoteNode>) {
         )}
       </div>
       <div className="flex items-center justify-between px-2.5 pb-1.5 text-[10px] text-stone-600">
-        <span>{data.typeName}</span>
+        <span>
+          {item.role ? `${ROLE_INFO[item.role].icon} ` : ""}
+          {data.typeName}
+        </span>
         {item.ai_status === "pending" && <span>tagging…</span>}
       </div>
     </div>
@@ -198,6 +202,8 @@ const edgeStyle = (label: string) => {
       return { stroke: "#dc2626", strokeDasharray: "6 4" };
     case "causes":
       return { stroke: "#1c1917" };
+    case "used_for":
+      return { stroke: "#0284c7", strokeDasharray: "2 4" };
     default:
       return { stroke: "#a8a29e" };
   }
@@ -208,12 +214,12 @@ function buildEdges(links: LinkRow[]): Edge[] {
     id: l.id,
     source: l.from_item_id,
     target: l.to_item_id,
-    label: l.label,
+    label: l.label === "used_for" ? "used for" : l.label,
     type: "smoothstep",
     style: { ...edgeStyle(l.label), strokeWidth: 1.75 },
     labelStyle: { fontSize: 11, fill: "#57534e" },
     labelBgStyle: { fill: "#fafaf9" },
-    markerEnd: l.label === "causes" || l.label === "supports" ? { type: MarkerType.ArrowClosed } : undefined,
+    markerEnd: l.label === "causes" || l.label === "supports" || l.label === "used_for" ? { type: MarkerType.ArrowClosed } : undefined,
   }));
 }
 
@@ -316,6 +322,7 @@ function Canvas(props: {
 
   const onEdgeClick = useCallback(
     async (_: unknown, edge: Edge) => {
+      if (String(edge.label) === "used for") return; // reference → idea links keep their meaning
       const next = LABELS[(LABELS.indexOf(String(edge.label) as (typeof LABELS)[number]) + 1) % LABELS.length];
       await supabase.from("links").update({ label: next }).eq("id", edge.id);
       setEdges((es) =>

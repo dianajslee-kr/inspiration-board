@@ -14,7 +14,7 @@ type Tag = { id: string; name_en: string; name_ko: string | null; kind: string; 
 export async function runCaptureAgent(db: SupabaseClient, itemId: string) {
   const { data: item, error } = await db
     .from("items")
-    .select("id, user_id, stage, raw_content, source_url, source_platform, preview, why_answer, attachments(id, storage_path, mime_type, kind, position)")
+    .select("id, user_id, stage, raw_content, source_url, source_type, source_platform, preview, why_answer, role_confirmed, attachments(id, storage_path, mime_type, kind, position)")
     .eq("id", itemId)
     .single();
   if (error || !item) return { ok: false, error: error?.message ?? "Item not found" };
@@ -41,6 +41,7 @@ export async function runCaptureAgent(db: SupabaseClient, itemId: string) {
       text: [
         `NOTE TEXT:\n${item.raw_content ?? "(none)"}`,
         `LINK: ${item.source_url ?? "(none)"}  PLATFORM: ${item.source_platform ?? "(none)"}`,
+        `SOURCE TYPE: ${item.source_type ?? "?"}${item.source_type === "my_idea" ? " (Diana typed this idea herself on her board)" : item.source_type === "note" ? " (text Diana pasted or typed)" : ""}`,
         `LINK PREVIEW: ${item.preview ? JSON.stringify(item.preview) : "(none / blocked)"}`,
         `WHY SHE SAVED IT: ${item.why_answer ?? "(not answered yet)"}`,
         `NUMBER OF IMAGES: ${attachments.length}`,
@@ -166,6 +167,10 @@ export async function runCaptureAgent(db: SupabaseClient, itemId: string) {
         // Keep the question she already answered; only write a new one if still unanswered.
         ...(item.why_answer ? {} : { why_question: r.why_question || null }),
         why_polished: item.why_answer ? r.why_polished?.trim() || item.why_answer : null,
+        // Role: AI sets it until Diana picks one herself.
+        ...(item.role_confirmed
+          ? {}
+          : { role: r.role, role_confidence: Math.max(0, Math.min(1, r.role_confidence ?? 0.5)) }),
         ai_status: "done",
         ai_error: null,
         stage: item.stage === "raw" ? "enriched" : item.stage,
