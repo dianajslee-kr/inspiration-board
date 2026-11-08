@@ -31,7 +31,7 @@ export async function proxy(request: NextRequest) {
 
   const path = request.nextUrl.pathname;
   const isPublic =
-    path.startsWith("/login") || path.startsWith("/devdemo") ||
+    path.startsWith("/login") ||
     path.startsWith("/auth") ||
     path.startsWith("/api/capture") ||
     path === "/manifest.webmanifest" ||

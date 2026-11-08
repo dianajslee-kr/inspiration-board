@@ -86,6 +86,13 @@ See "Research" section below.
 **F4 Rank + Promote**
 Hard gates → money rubric score → conviction shown beside it → Leaderboard and side-by-side compare → **Promote** writes the 1-page brief → item joins the Next to Build queue. If an idea isn't promoted, log one line saying why.
 
+## Role: what you'll do with it (added 2026-11-09)
+Every post gets one **Role** beside its Type (Type = what it is; Role = what you'll do with it).
+💡 idea → Develop · 🔁 model → Develop with "Adapt it" · 📌 evidence → "Supports →" an idea, feeds Rank ·
+🎨 reference → Library grid, "Used for →" an idea · 🧩 blueprint → Library Playbooks, "Used for →" an idea.
+The Capture agent sets it (no extra AI call); low confidence → Inbox "Needs sorting"; Diana's pick is final.
+Full reasoning: `docs/decisions/2026-11-09-sort-by-role.md`.
+
 ## Tags vs. themes
 
 **Tags = what the item *is*.**
