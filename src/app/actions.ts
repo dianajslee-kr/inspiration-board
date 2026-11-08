@@ -1,19 +1,16 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-import { fetchLinkPreview } from "@/lib/capture/link-preview";
+import { enrichLink } from "@/lib/capture/enrich-link";
 import { runCaptureAgent } from "@/agents/capture/run";
 
 /** Runs right after a capture is saved: link preview first, then the Capture agent.
  *  Returns the tailored why-question for the pop-up. */
 export async function afterCapture(itemId: string): Promise<{ whyQuestion: string | null }> {
   const supabase = await createClient();
-  const { data: item } = await supabase.from("items").select("id, source_url").eq("id", itemId).single();
+  const { data: item } = await supabase.from("items").select("id").eq("id", itemId).single();
   if (!item) return { whyQuestion: null };
-  if (item.source_url) {
-    const preview = await fetchLinkPreview(item.source_url);
-    if (preview) await supabase.from("items").update({ preview }).eq("id", itemId);
-  }
+  await enrichLink(supabase, itemId);
   await runCaptureAgent(supabase, itemId);
   const { data: after } = await supabase.from("items").select("why_question").eq("id", itemId).single();
   return { whyQuestion: after?.why_question ?? null };

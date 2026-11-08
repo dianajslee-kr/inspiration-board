@@ -9,7 +9,7 @@ import { NextResponse, after } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { hashKey } from "@/lib/capture/keys";
 import { detectCapture } from "@/lib/capture/detect";
-import { fetchLinkPreview } from "@/lib/capture/link-preview";
+import { enrichLink } from "@/lib/capture/enrich-link";
 import { runCaptureAgent } from "@/agents/capture/run";
 
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -55,6 +55,11 @@ export async function POST(request: Request) {
     s.replace(/(?:IMG|IMAGE|SCREENSHOT|PHOTO)[_-]?\d+(?:\.(?:heic|jpe?g|png|webp))?/gi, "").replace(/\s{2,}/g, " ").trim();
   why = stripFileNames(why);
   text = files.length ? stripFileNames(text) : text;
+  // Shared a LINK (e.g. from Instagram): iPhone's "Get Images" then photographs the
+  // web page, which for Instagram is just a login wall. Keep the link, drop those pictures.
+  const sharedLink = /https?:\/\//i.test(url) || /https?:\/\//i.test(text);
+  if (files.length > 0 && sharedLink && !files.some((f) => f.type === "application/pdf")) files.length = 0;
+
   // From the image branch, any plain text (no link) is her "why" answer, not a note.
   if (files.length > 0 && !why.trim() && text.trim() && !/https?:\/\//i.test(text)) {
     why = text;
@@ -100,10 +105,7 @@ export async function POST(request: Request) {
 
   // Answer the phone right away; preview + AI tagging finish in the background.
   after(async () => {
-    if (fields.source_url) {
-      const preview = await fetchLinkPreview(fields.source_url);
-      if (preview) await db.from("items").update({ preview }).eq("id", item.id);
-    }
+    await enrichLink(db, item.id);
     await runCaptureAgent(db, item.id);
   });
 

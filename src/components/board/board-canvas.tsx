@@ -54,7 +54,7 @@ type AnyNode = NoteNode | GroupNode;
 // ---------- node looks ----------
 function NoteCard({ data, selected }: NodeProps<NoteNode>) {
   const { item } = data;
-  const thumb = item.attachments.find((a) => a.kind !== "pdf" && a.url)?.url;
+  const thumb = item.attachments.find((a) => a.kind !== "pdf" && a.url)?.url ?? item.preview?.image;
   const title =
     item.title || item.raw_content?.slice(0, 80) || item.preview?.title || (item.source_url ?? "Untitled");
   const why = item.why_polished || item.why_answer;
@@ -82,7 +82,7 @@ function NoteCard({ data, selected }: NodeProps<NoteNode>) {
         </div>
         {thumb && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={thumb} alt="" className="h-12 w-12 shrink-0 rounded object-cover" />
+          <img src={thumb} alt="" referrerPolicy="no-referrer" className="h-12 w-12 shrink-0 rounded object-cover" />
         )}
       </div>
       <div className="flex items-center justify-between px-2.5 pb-1.5 text-[10px] text-stone-600">

@@ -8,7 +8,7 @@ export type LinkPreview = {
   site?: string;
 };
 
-function isSafePublicUrl(raw: string) {
+export function isSafePublicUrl(raw: string) {
   try {
     const u = new URL(raw);
     if (!["http:", "https:"].includes(u.protocol)) return false;
@@ -34,11 +34,26 @@ function meta(html: string, key: string) {
 
 function decode(s: string) {
   return s
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => safeChar(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => safeChar(parseInt(d, 10)))
     .replace(/&amp;/g, "&")
     .replace(/&quot;/g, '"')
     .replace(/&#39;|&#x27;/g, "'")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">");
+}
+
+function safeChar(code: number) {
+  try {
+    return String.fromCodePoint(code);
+  } catch {
+    return "";
+  }
+}
+
+/** Fixes previews saved before numeric codes (e.g. &#xc758;) were decoded. */
+export function decodePreviewText(s: string) {
+  return decode(s);
 }
 
 export async function fetchLinkPreview(url: string): Promise<LinkPreview | null> {
