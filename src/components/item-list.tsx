@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ItemCard, type ItemView } from "./item-card";
 import { TagPendingButton } from "./tag-pending-button";
 import { FilterBar } from "./filter-bar";
+import { AutoRefresh } from "./auto-refresh";
 import type { CatalogTag } from "./tag-chips";
 
 export type Filters = { type?: string; lens?: string; view?: string };
@@ -72,6 +73,7 @@ export async function ItemList({ filtersPromise }: { filtersPromise: Promise<Fil
   return (
     <div className="flex flex-col gap-3">
       {filterBar}
+      <AutoRefresh active={items.some((i) => i.ai_status === "pending")} />
       {waiting > 0 && !archivedView && <TagPendingButton count={waiting} />}
       {shown.length === 0 && <p className="py-6 text-center text-sm text-stone-400">No items match this filter.</p>}
       {shown.map((item) => (
