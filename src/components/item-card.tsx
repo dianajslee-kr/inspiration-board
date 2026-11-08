@@ -27,6 +27,9 @@ export type ItemView = {
   why_answered_at: string | null;
   tags: TagView[];
   themes: { id: string; name: string }[];
+  canvas_x?: number | null;
+  canvas_y?: number | null;
+  pinned_by_user?: boolean;
   attachments: { id: string; storage_path: string; mime_type: string | null; kind: string; url: string | null }[];
 };
 
