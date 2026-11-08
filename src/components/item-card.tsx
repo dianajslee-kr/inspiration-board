@@ -179,7 +179,13 @@ export function ItemCard({ item, catalog, archived = false }: { item: ItemView; 
       )}
 
       {item.title && <h3 className="font-medium text-stone-900">{item.title}</h3>}
-      {item.summary && <p className="mb-1 text-sm text-stone-500">{item.summary}</p>}
+      {item.why_answer && (
+        <p className="mt-1 rounded-lg bg-amber-50 px-2.5 py-1.5 text-sm text-amber-950">
+          <span className="mr-1 text-xs text-amber-700">Why ·</span>
+          {item.why_polished || item.why_answer}
+        </p>
+      )}
+      {item.summary && <p className="mb-1 mt-1 text-sm text-stone-500">{item.summary}</p>}
       {((item.tags?.length ?? 0) > 0 || item.ai_status !== "pending") && (
         <TagChips itemId={item.id} tags={item.tags ?? []} catalog={catalog} />
       )}

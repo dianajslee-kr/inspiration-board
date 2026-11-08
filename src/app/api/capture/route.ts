@@ -50,6 +50,11 @@ export async function POST(request: Request) {
   const placeholder = /^(ask for input|provided input|shortcut input|text|why)$/i;
   if (placeholder.test(text.trim())) text = "";
   if (placeholder.test(why.trim())) why = "";
+  // iPhone sometimes appends the photo's file name (e.g. "IMG_4725") to typed answers.
+  const stripFileNames = (s: string) =>
+    s.replace(/(?:IMG|IMAGE|SCREENSHOT|PHOTO)[_-]?\d+(?:\.(?:heic|jpe?g|png|webp))?/gi, "").replace(/\s{2,}/g, " ").trim();
+  why = stripFileNames(why);
+  text = files.length ? stripFileNames(text) : text;
   // From the image branch, any plain text (no link) is her "why" answer, not a note.
   if (files.length > 0 && !why.trim() && text.trim() && !/https?:\/\//i.test(text)) {
     why = text;
