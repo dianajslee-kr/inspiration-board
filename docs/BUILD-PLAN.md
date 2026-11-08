@@ -30,7 +30,7 @@ About 4 hours. If short on time, Phase 4 moves to Session 2. Phases 0–3b are t
 ## Later sessions
 | Session | Build |
 |---|---|
-| **2** | **iOS Shortcut "Save to Board"** (share sheet: link + screenshot + Why?), then the **unified canvas**: sticky notes colored by Type, affinity groups = themes, drag to regroup, draw links, free-idea notes, table drawer |
+| **2** ✅ | **iOS Shortcut (generated + signed: `shortcuts/build_shortcut.py`; `file` field needed one manual tap after import)** · ** "Save to Board"** (share sheet: link + screenshot + Why?), then the **unified canvas**: sticky notes colored by Type, affinity groups = themes, drag to regroup, draw links, free-idea notes, table drawer |
 | **3** | **Develop:** framework library, Write / AI draft / Ask me, Challenger + Expander, conviction check |
 | **4** | **Research agent, Phase A ($0):** `/research-item` Claude Code skill (full agent: plan → search → read → cite → write brief, competitors, verdict, suggested scores into Supabase) + brief view in the app + "Copy research prompt" fallback. Phase B in-app only after upgrading. |
 | **5** | **Rank + Promote:** hard gates, money rubric, conviction side by side, score history, Leaderboard, promoted 1-page brief, Next to Build queue, Notion backup + brief export |
