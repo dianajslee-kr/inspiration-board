@@ -31,7 +31,12 @@ async function notion(path: string, method: "GET" | "POST" | "PATCH", body?: unk
 const text = (s: string | null | undefined) => [{ type: "text", text: { content: (s ?? "").slice(0, 1900) } }];
 const para = (s: string) => ({ object: "block", type: "paragraph", paragraph: { rich_text: text(s) } });
 const h2 = (s: string) => ({ object: "block", type: "heading_2", heading_2: { rich_text: text(s) } });
-const parentId = () => (process.env.NOTION_PARENT_PAGE_ID ?? "").replace(/-/g, "").slice(-32);
+/** Accepts a bare page id or any Notion page link (with or without "?pvs=…" at the end). */
+const parentId = () => {
+  const raw = (process.env.NOTION_PARENT_PAGE_ID ?? "").trim().split("?")[0].replace(/-/g, "").toLowerCase();
+  const ids = raw.match(/[0-9a-f]{32}/g);
+  return ids ? ids[ids.length - 1] : raw;
+};
 
 /** Finds (or creates once) the backup database under the parent page. */
 async function backupDatabaseId() {
