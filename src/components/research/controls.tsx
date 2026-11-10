@@ -1,91 +1,131 @@
 "use client";
-// Research buttons: queue for Claude Code · copy prompt for a chat app · paste the result back · rate sections.
+// Research with the Gemini app ($0, Gemini Plus): ① copy prompt + open Gemini → ② copy "make it JSON" → ③ paste back.
+// The prompt is built on the server and passed in, so copying works in one tap (iPhone blocks slow copies).
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { cancelResearch, getResearchPrompt, queueResearch, rateSection, savePastedBrief } from "@/app/research/actions";
+import { rateSection, savePastedBrief } from "@/app/research/actions";
+import { JSON_FOLLOW_UP } from "@/agents/research/instructions";
+
+const GEMINI_URL = "https://gemini.google.com/app";
 
 export function ResearchControls({
   itemId,
-  status,
+  prompt,
   lastRun,
   stale,
 }: {
   itemId: string;
-  status: "queued" | "running" | "failed" | null;
+  prompt: string;
   lastRun: string | null;
   stale: boolean; // last run older than 30 days (worked out on the server)
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
-  const [copied, setCopied] = useState(false);
-  const [paste, setPaste] = useState<string | null>(null);
+  const [step, setStep] = useState<0 | 1 | 2>(0);
+  const [paste, setPaste] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [open, setOpen] = useState(!lastRun);
 
-  const copyPrompt = () =>
-    start(async () => {
-      const prompt = await getResearchPrompt(itemId);
-      await navigator.clipboard.writeText(prompt);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 4000);
-    });
+  const copy = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const stepOne = async () => {
+    const ok = await copy(prompt);
+    window.open(GEMINI_URL, "_blank", "noopener");
+    setStep(1);
+    if (!ok) setMsg({ ok: false, text: "Couldn't copy automatically. Use the 'Show prompt' link and copy it by hand." });
+  };
 
   const save = () =>
     start(async () => {
-      const r = await savePastedBrief(itemId, paste ?? "");
+      const r = await savePastedBrief(itemId, paste);
       if (r.ok) {
-        setPaste(null);
-        setMsg({ ok: true, text: r.notes.length ? `Saved ✓ — ${r.notes.join(" ")}` : "Saved ✓" });
+        setPaste("");
+        setStep(0);
+        setOpen(false);
+        setMsg({ ok: true, text: r.notes.length ? `Saved ✓  Checks: ${r.notes.join(" ")}` : "Saved ✓" });
         router.refresh();
       } else setMsg({ ok: false, text: r.error });
     });
 
+  if (!open)
+    return (
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <button onClick={() => setOpen(true)} className="rounded-lg bg-stone-900 px-3 py-1.5 text-white">
+          {stale ? `Refresh research (last run ${lastRun?.slice(0, 10)})` : "Research again"}
+        </button>
+        {msg && <span className={`text-xs ${msg.ok ? "text-emerald-700" : "text-red-600"}`}>{msg.text}</span>}
+      </div>
+    );
+
+  const stepClass = (n: number) =>
+    `flex items-start gap-2 rounded-lg p-2 ${step >= n ? "bg-stone-50" : ""}`;
+
   return (
     <div className={`rounded-xl border border-stone-200 bg-white p-3 text-sm ${pending ? "opacity-70" : ""}`}>
-      <div className="flex flex-wrap items-center gap-2">
-        {status === "queued" || status === "running" ? (
-          <>
-            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800">
-              {status === "queued" ? "In the research queue" : "Researching…"}
-            </span>
-            <button onClick={() => start(async () => { await cancelResearch(itemId); router.refresh(); })} className="text-xs text-stone-400 hover:text-red-600">
-              Cancel
+      <p className="mb-2 font-medium text-stone-900">🔎 Research with Gemini</p>
+      <ol className="flex flex-col gap-1">
+        <li className={stepClass(0)}>
+          <span className="w-5 shrink-0 font-semibold text-stone-400">1</span>
+          <div className="flex-1">
+            <button onClick={stepOne} className="rounded-lg bg-stone-900 px-3 py-1.5 text-white">
+              {step >= 1 ? "Copied ✓ — copy again & open Gemini" : "Copy prompt & open Gemini"}
             </button>
-          </>
-        ) : (
-          <button
-            onClick={() => start(async () => { await queueResearch(itemId); router.refresh(); })}
-            className="rounded-lg bg-stone-900 px-3 py-1.5 text-white"
-          >
-            {lastRun ? (stale ? `Refresh research (last run ${lastRun.slice(0, 10)})` : "Research again") : "🔎 Research this"}
-          </button>
-        )}
-        {status === "failed" && <span className="text-xs text-red-600">Last run failed.</span>}
-        <button onClick={copyPrompt} className="text-xs text-stone-500 hover:text-stone-900">
-          {copied ? "Copied ✓ paste it into Gemini / any chat" : "Copy research prompt"}
-        </button>
-        <button onClick={() => setPaste(paste === null ? "" : null)} className="text-xs text-stone-500 hover:text-stone-900">
-          Paste result
-        </button>
-      </div>
-      {(status === "queued" || status === "running") && (
-        <p className="mt-2 text-xs text-stone-500">
-          On your laptop, open Claude Code and type <code className="rounded bg-stone-100 px-1">/research-item</code>. It researches everything in the queue and saves the brief here.
-        </p>
-      )}
-      {paste !== null && (
-        <div className="mt-2 flex flex-col gap-2">
-          <textarea
-            value={paste}
-            onChange={(e) => setPaste(e.target.value)}
-            rows={6}
-            placeholder="Paste the chat's whole answer (the JSON code block)…"
-            className="w-full rounded-lg border border-stone-200 bg-stone-50 px-2 py-1 font-mono text-xs outline-none focus:bg-white"
-          />
-          <button onClick={save} disabled={!paste.trim()} className="self-start rounded-lg bg-stone-900 px-3 py-1 text-xs text-white disabled:opacity-40">
-            Check & save
-          </button>
-        </div>
-      )}
+            <p className="mt-1 text-xs text-stone-500">
+              In Gemini, pick <b>Deep Research</b> from the tools, paste, and send. Approve its research plan.
+            </p>
+            <details className="mt-1 text-xs text-stone-400">
+              <summary className="cursor-pointer">Show prompt</summary>
+              <textarea readOnly value={prompt} rows={6} className="mt-1 w-full rounded border border-stone-200 p-1 font-mono text-[11px]" />
+            </details>
+          </div>
+        </li>
+        <li className={stepClass(1)}>
+          <span className="w-5 shrink-0 font-semibold text-stone-400">2</span>
+          <div className="flex-1">
+            <button
+              onClick={async () => {
+                await copy(JSON_FOLLOW_UP);
+                setStep(2);
+              }}
+              className="rounded-lg border border-stone-300 px-3 py-1.5 text-stone-800 hover:bg-stone-100"
+            >
+              {step >= 2 ? "Copied ✓" : "Copy the “make it JSON” message"}
+            </button>
+            <p className="mt-1 text-xs text-stone-500">
+              When the report is done, send this message in the same Gemini chat. Then copy Gemini&apos;s whole reply.
+            </p>
+          </div>
+        </li>
+        <li className={stepClass(2)}>
+          <span className="w-5 shrink-0 font-semibold text-stone-400">3</span>
+          <div className="flex flex-1 flex-col gap-2">
+            <textarea
+              value={paste}
+              onChange={(e) => setPaste(e.target.value)}
+              rows={4}
+              placeholder="Paste Gemini's reply here (the JSON code block)…"
+              className="w-full rounded-lg border border-stone-200 bg-white px-2 py-1 font-mono text-xs outline-none focus:border-stone-400"
+            />
+            <div className="flex items-center gap-3">
+              <button onClick={save} disabled={!paste.trim() || pending} className="rounded-lg bg-stone-900 px-3 py-1.5 text-white disabled:opacity-40">
+                {pending ? "Checking…" : "Check & save"}
+              </button>
+              {lastRun && (
+                <button onClick={() => setOpen(false)} className="text-xs text-stone-400 hover:text-stone-700">
+                  Cancel
+                </button>
+              )}
+            </div>
+          </div>
+        </li>
+      </ol>
       {msg && <p className={`mt-2 text-xs ${msg.ok ? "text-emerald-700" : "text-red-600"}`}>{msg.text}</p>}
     </div>
   );

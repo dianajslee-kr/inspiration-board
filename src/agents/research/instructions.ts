@@ -1,6 +1,6 @@
-// RESEARCH AGENT: the rules. One file for every way of running it:
-//  - Claude Code skill /research-item (has web search tools, saves with scripts/research.ts)
-//  - "Copy research prompt" in the app (paste into Gemini app / any chat, paste the JSON back)
+// RESEARCH AGENT: the rules. Runs in the Gemini app (Deep Research, Gemini Plus, $0):
+// the app copies this prompt → Diana pastes it into Gemini → pastes Gemini's JSON back → the app checks and saves it.
+// (The free Gemini API key can't search Google, so research can't run inside the app at $0.)
 // Edit these words to change how research is done.
 
 export const RESEARCH_RULES = `
@@ -75,13 +75,15 @@ export const BRIEF_SHAPE = `{
   "changed_since_last": null
 }`;
 
-/** The full prompt. mode "agent" = Claude Code with web tools; "chat" = copy-paste into a chat app. */
-export function buildResearchPrompt(context: string, mode: "agent" | "chat") {
-  const finish =
-    mode === "agent"
-      ? `When done, write the JSON to a file and save it with the command given in the /research-item skill.`
-      : `Use your web search / deep research. When done, reply with ONLY the JSON in one code block, nothing else.
-Diana will paste it back into her app, which checks it.`;
+/** Sent in the same Gemini chat after Deep Research finishes its report. */
+export const JSON_FOLLOW_UP = `Now turn your research report into the JSON answer shape from my first message.
+Follow every honesty rule: each point cites the numbered source(s) it came from; anything without a source has
+"inference": true; scores only with sources; include every source you used with its full URL and publish date
+(null if unknown); English and Korean sources only, no .tw sites.
+Reply with ONLY the JSON in one code block.`;
+
+/** The full prompt Diana pastes into Gemini (Deep Research). */
+export function buildResearchPrompt(context: string) {
   return `${RESEARCH_RULES}
 
 === THE IDEA ===
@@ -90,5 +92,5 @@ ${context}
 === ANSWER SHAPE (JSON) ===
 ${BRIEF_SHAPE}
 
-${finish}`;
+Research this idea now. When you're done, I'll ask you to give the result in the JSON shape above.`;
 }

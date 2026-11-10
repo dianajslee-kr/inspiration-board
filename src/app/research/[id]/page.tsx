@@ -4,7 +4,8 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { AppNav } from "@/components/app-nav";
 import { ResearchControls, RateSection } from "@/components/research/controls";
-import { SECTIONS, VERDICTS, SCORE_KEYS, type Point, type Source, type Verdict } from "@/agents/research/brief";
+import { SECTIONS, VERDICTS, SCORE_KEYS, researchContext, type Point, type Source, type Verdict } from "@/agents/research/brief";
+import { buildResearchPrompt } from "@/agents/research/instructions";
 
 const VERDICT_STYLE: Record<Verdict, string> = {
   crowded: "bg-red-100 text-red-800",
@@ -72,8 +73,8 @@ async function ResearchView({ paramsPromise }: { paramsPromise: Promise<{ id: st
     return <p className="text-sm text-red-600">Research isn&apos;t set up yet: run supabase/migrations/0005_research.sql in Supabase.</p>;
 
   const runs = (runsRes.data ?? []) as Run[];
-  const open = runs.find((r) => r.status === "queued" || r.status === "running" || r.status === "failed");
   const done = runs.filter((r) => r.status === "done");
+  const { text: context } = await researchContext(supabase, id);
   const latest = done[0];
   const sources = latest?.sources ?? [];
   const ratings = latest?.section_ratings ?? {};
@@ -94,14 +95,14 @@ async function ResearchView({ paramsPromise }: { paramsPromise: Promise<{ id: st
 
       <ResearchControls
         itemId={id}
-        status={(open?.status as "queued" | "running" | "failed" | undefined) ?? null}
+        prompt={buildResearchPrompt(context)}
         lastRun={latest?.finished_at ?? null}
         stale={olderThanDays(latest?.finished_at, 30)}
       />
 
       {!latest && (
         <p className="py-6 text-center text-sm text-stone-400">
-          No research yet. Press <b>Research this</b>, then run <code>/research-item</code> in Claude Code — or copy the prompt into the Gemini app.
+          No research yet. Follow the 3 steps above: Gemini does the research, this page checks and keeps it.
         </p>
       )}
 

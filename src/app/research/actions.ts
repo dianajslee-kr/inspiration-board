@@ -1,37 +1,9 @@
 "use server";
-// Research buttons. The research itself runs in Claude Code (/research-item) or a chat app you paste from.
+// Research buttons. The research itself runs in the Gemini app; Diana pastes the JSON back here.
 import { createClient } from "@/lib/supabase/server";
-import { buildResearchPrompt } from "@/agents/research/instructions";
 import { extractJSON, researchContext, saveBrief, SECTIONS } from "@/agents/research/brief";
 
-export async function queueResearch(itemId: string) {
-  const supabase = await createClient();
-  const { data: open } = await supabase
-    .from("enrichments")
-    .select("id")
-    .eq("item_id", itemId)
-    .in("status", ["queued", "running"])
-    .limit(1)
-    .maybeSingle();
-  if (open) return { ok: true };
-  const { error } = await supabase.from("enrichments").insert({ item_id: itemId, status: "queued", trigger: "manual" });
-  return error ? { ok: false, error: error.message } : { ok: true };
-}
-
-export async function cancelResearch(itemId: string) {
-  const supabase = await createClient();
-  await supabase.from("enrichments").delete().eq("item_id", itemId).in("status", ["queued", "running", "failed"]);
-  return { ok: true };
-}
-
-/** The prompt to paste into the Gemini app / any chat with web search. */
-export async function getResearchPrompt(itemId: string) {
-  const supabase = await createClient();
-  const { text } = await researchContext(supabase, itemId);
-  return buildResearchPrompt(text, "chat");
-}
-
-/** Saves a brief pasted back from a chat app. Same honesty checks as Claude Code. */
+/** Saves a brief pasted back from the Gemini app, after the honesty checks in cleanBrief(). */
 export async function savePastedBrief(itemId: string, pasted: string) {
   try {
     const supabase = await createClient();
@@ -48,7 +20,7 @@ export async function savePastedBrief(itemId: string, pasted: string) {
       itemId,
       userId: item.user_id,
       raw,
-      ranWith: "Chat app (pasted)",
+      ranWith: "Gemini app",
       trigger: "pasted",
       enrichmentId: open?.id ?? null,
       previousId,

@@ -44,7 +44,7 @@ Each phase's AI is a **named agent** with its own instruction file in `src/agent
 | **Capture agent** | F1 | Single AI call, automatic on save | Reads text + screenshots (KR/EN), writes title/summary, Type/Lens/Topic/Signal tags, the tailored why-question; re-tags when the why-answer arrives |
 | **Connect agent** | F2 | Single call, automatic | Places new notes near similar ones, suggests theme groups and dotted links |
 | **Develop agent** | F3 | Conversation, on request | Fills framework fields (AI draft / Ask me); Challenger + Expander voices |
-| **Research agent** | F3b | **Full agent** (multi-step, uses tools), on request | Plans queries → searches the web (EN + KR) → reads sources → checks every claim has a source → writes the brief, competitors, verdict and suggested scores |
+| **Research agent** | F3b | Phase A: **Gemini app Deep Research** (copy/paste, checked by the app); Phase B: in-app with search | Plans queries → searches the web (EN + KR) → reads sources → checks every claim has a source → writes the brief, competitors, verdict and suggested scores |
 | **Rank agent** | F4 | Single call, on request | Suggests gate answers and rubric scores from linked evidence; Diana confirms |
 
 Only the Research agent is a full agent: it is the only job that needs several steps and tools. The rest are single calls, which keeps them fast and inside the free daily limits.
@@ -147,8 +147,8 @@ Full reasoning: `docs/decisions/2026-11-09-sort-by-role.md`.
 **Skills to adapt into framework prompts:** gochal, assumption-mapper, so-what-checker, ideo-method-cards, consulting, deep-research, ai-research-partner, research-question-sharpener, gap-analysis. Until the app has Develop, run them directly in Claude Code on real ideas.
 
 ## Research this (one feature, one brief)
-**Phase A ($0, now): Research agent runs in Claude Code.** A project skill (`/research-item`) acts as the full Research agent: it reads the item, why-answer and themes from Supabase, searches and reads the web, applies the rules below, and writes the brief, competitors and verdict back into the database, where the app shows them. Uses Diana's Claude subscription, not the API. After Claude Max ends, the same instruction file can run in another agent tool she has (e.g. Gemini's command-line tool; check its free limits then). Fallback: a **"Copy research prompt"** button in the app for running it by hand in any chat.
-**Phase B (after upgrade):** in-app **Research this** with web search. Trigger: on demand from the item or hover card; automatically when excitement is 4 or higher. **Daily cap: 20 runs** (editable).
+**Phase A ($0, now — decided 2026-11-10): research runs in the Gemini app (Deep Research, Gemini Plus).** Diana wants Gemini, not Claude Code. The free Gemini API key gets **no Google Search** (tested 2026-11-10: 3.5 / 3.8 return quota 0 for search; the 2.5 models with free search are closed to new users), so research can't run inside the app at $0. Flow on the idea's Research page: ① *Copy prompt & open Gemini* → choose Deep Research, paste, send → ② *Copy the "make it JSON" message*, send it after the report → ③ paste Gemini's reply → the app checks it (`cleanBrief`) and saves it. Rules live in `src/agents/research/instructions.ts`.
+**Phase B (after upgrade):** turn on billing for the Gemini key (paid tier includes 5,000 free search requests/month on Gemini 3 models) → in-app **Research this** with Google Search grounding, no copy-paste. Trigger: on demand from the item or hover card; automatically when excitement is 4 or higher. **Daily cap: 20 runs** (editable).
 **Search languages: English + Korean only.** No Traditional Chinese / Taiwan sources.
 
 **Steps:** plan 3–5 queries and show them → web search (about 30–60 seconds, with progress) → brief → you rate each section.
@@ -338,7 +338,7 @@ capture_keys
 | App | Next.js + TypeScript + Tailwind |
 | Database, auth (Google), image storage | Supabase (Postgres + Auth + Storage) |
 | Classify, read images, why-question, Develop voices | **Gemini API free tier**: a current free Flash model (confirm exact model ID in AI Studio at build time) |
-| Research agent | Phase A: full agent as a Claude Code skill writing to Supabase ($0). Phase B: in-app agent with web search after upgrade |
+| Research agent | Phase A: Gemini app Deep Research via copy/paste, checked and saved by the app ($0). Phase B: in-app Google Search grounding after enabling Gemini billing. |
 | Upgrade option | Claude Haiku 5.5 (classify) + Sonnet 5.5 (develop, research) via `AI_PROVIDER=claude` |
 | Canvas | React Flow (MIT) |
 | Similarity (later) | Embeddings + pgvector |

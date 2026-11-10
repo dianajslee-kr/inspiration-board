@@ -1,5 +1,5 @@
 // RESEARCH AGENT: load the idea's context, check a brief against the honesty rules, and save it.
-// Used by scripts/research.ts (Claude Code skill) and the app's "Paste result" button.
+// Used by the Research page: the brief Diana pastes back from the Gemini app.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { FRAMEWORK_BY_KEY } from "@/agents/develop/frameworks";
 

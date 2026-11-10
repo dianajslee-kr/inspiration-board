@@ -33,7 +33,7 @@ About 4 hours. If short on time, Phase 4 moves to Session 2. Phases 0–3b are t
 | **2** ✅ | **iOS Shortcut (generated + signed: `shortcuts/build_shortcut.py`; `file` field needed one manual tap after import)** · ** "Save to Board"** (share sheet: link + screenshot + Why?), then the **unified canvas**: sticky notes colored by Type, affinity groups = themes, drag to regroup, draw links, free-idea notes, table drawer |
 | **3** ✅ | **Develop:** framework library (13, in `src/agents/develop/frameworks.ts`; suggested by Type), Write / AI draft / Ask me per field, Challenger + Expander chats, conviction check. Tables: `developments`, `develop_messages` (0003) |
 | **3b** ✅ | **Sort by role** (decision: `docs/decisions/2026-11-09-sort-by-role.md`): Role beside Type — idea / model / evidence / reference / blueprint, set by the Capture agent; Inbox "Needs sorting" (<0.6 confidence); **Library** tab (References grid, Playbooks, Evidence); "Used for →" / "Supports →" links; Develop only for idea/model/evidence; **Adapt it** framework for models. (0004) |
-| **4** | **Research agent, Phase A ($0):** `/research-item` Claude Code skill (full agent: plan → search → read → cite → write brief, competitors, verdict, suggested scores into Supabase) + brief view in the app + "Copy research prompt" fallback. Phase B in-app only after upgrading. |
+| **4** ✅ | **Research, Phase A ($0, Gemini app):** Research page per idea (🔎 on Develop) with 3-step copy → Gemini Deep Research → paste back; honesty checks (`cleanBrief`: unsourced → AI inference, unsourced scores dropped, .tw sources removed); brief view: verdict, 6 sections, 👍/👎 per section, suggested scores, competitors table, numbered sources, history. Tables `enrichments`, `competitors` (0005). Phase B (in-app search) needs Gemini billing. |
 | **5** | **Rank + Promote:** hard gates, money rubric, conviction side by side, score history, Leaderboard, promoted 1-page brief, Next to Build queue, Notion backup + brief export |
 | **6** | **Keep it alive:** weekly review, resurfacing, decay, AI-suggested links, clusters → Develop; Instagram export import; bulk notes import; email forwarding |
 | **Then** | 2 weeks of using it with real ideas → retro. After v1: at most 1 board session per month. |
@@ -43,7 +43,7 @@ About 4 hours. If short on time, Phase 4 moves to Session 2. Phases 0–3b are t
 - **Diana's to-dos in the app:** sort the 2 posts in Inbox → Needs sorting; delete "Development and server debugging screenshots"; check the decision-log post's role; try a "Used for →" link (needs a Saju clinic idea saved first).
 - **Not tested live while signed in:** Develop buttons and Library linking (tested locally with real data only).
 - **Small loose ends:** add the `url` form field to `shortcuts/build_shortcut.py` (Diana added it by hand on her phone); remove the unused older capture key in Settings; GitHub backup + auto-deploy not set up.
-- **Next:** use it for a few days, then Session 4 (Research agent Phase A). Say "start Session 4" in the main chat.
+- **2026-11-10:** Session 4 done (research via Gemini app copy/paste). **Next:** Session 5 (Rank + Promote + Notion backup). Say "start Session 5".
 
 ## Working with Claude Code + Codex
 One builds, the other reviews. E.g. Claude Code builds a slice → Codex reviews the diff. Never both editing the same files at once. Commit after every phase that works.
