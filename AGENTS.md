@@ -15,3 +15,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Inputs are mixed Korean/English. AI runs on the Gemini API free tier ($0 budget). All AI calls go through `src/lib/ai` with `AI_PROVIDER` (gemini now, claude later). Check current free model IDs in Google's docs before coding. No confidential client/participant data.
 - Claude Code and Codex both work here: one builds, the other reviews. Don't edit the same files at once.
 - Gemini models verified working with this key (2026-11-06): default `gemini-3.5-flash-lite` (fast, answered correctly in Korean). `gemini-3.8-flash` returned 503 "high demand" on the free tier → treat as optional fallback. `src/lib/ai` must retry on 503/429 and fall back to the other model, and never block saving a capture if AI fails (item stays `raw`, tagged later).
+
+## GitHub (since 2026-11-10)
+Code lives in the private repo `github.com/dianajslee-kr/inspiration-board` (branch `main`). After every phase
+that works: commit, then `git push`. New account / new chat: start by reading `docs/HANDOFF.md`.
+Never commit `.env.local` or any key. Diana's Claude skills + memory backup: private repo `dianajslee-kr/claude-setup`
+(`~/Claude/claude-setup/sync.sh` refreshes it).
