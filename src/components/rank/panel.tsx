@@ -66,6 +66,11 @@ export function RankPanel({ row, weights, brief }: { row: RankRow; weights: Weig
             {row.score.scored}/5 criteria scored{row.score.bonus ? ` · +${row.score.bonus} from lenses` : ""}
             {!row.score.complete && row.score.scored > 0 && " · partial"}
           </p>
+          {row.decay.points > 0 && (
+            <p className="mt-1 text-xs text-amber-700">
+              −{row.decay.points} decay: no new evidence for {Math.floor(row.decay.days / 7)} weeks. Add a score, a supporting post or research to reset it.
+            </p>
+          )}
           <p className={`mt-2 text-xs ${row.gatesPassed ? "text-emerald-700" : "text-stone-500"}`}>
             {row.gatesPassed ? "✓ Both hard gates pass" : "Hard gates not both passed: can't be promoted yet"}
           </p>

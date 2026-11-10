@@ -49,6 +49,7 @@ export async function tagPending() {
     .limit(10);
   let done = 0;
   for (const i of items ?? []) {
+    await enrichLink(supabase, i.id); // imported links get their preview + picture first
     const r = await runCaptureAgent(supabase, i.id);
     if (r.ok) done++;
   }

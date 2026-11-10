@@ -30,6 +30,7 @@ export async function POST(request: Request) {
   let text = "";
   let url = "";
   let why = "";
+  let source = "";
   const files: File[] = [];
   const type = request.headers.get("content-type") ?? "";
   if (type.includes("multipart/form-data")) {
@@ -37,6 +38,7 @@ export async function POST(request: Request) {
     text = String(form.get("text") ?? "");
     url = String(form.get("url") ?? "");
     why = String(form.get("why") ?? "");
+    source = String(form.get("source") ?? "");
     // Accept files under any field name (iPhone Shortcuts may send "image", "image[]", "file"…).
     for (const [, v] of form.entries()) if (v instanceof File && v.size > 0) files.push(v);
   } else {
@@ -44,7 +46,9 @@ export async function POST(request: Request) {
     text = String(body.text ?? "");
     url = String(body.url ?? "");
     why = String(body.why ?? "");
+    source = String(body.source ?? "");
   }
+  const fromEmail = source === "email"; // Gmail script: keep text as the note and keep attachments
 
   // Shortcuts sometimes send the *name* of a variable instead of its value. Ignore those.
   const placeholder = /^(ask for input|provided input|shortcut input|text|why)$/i;
@@ -58,10 +62,10 @@ export async function POST(request: Request) {
   // Shared a LINK (e.g. from Instagram): iPhone's "Get Images" then photographs the
   // web page, which for Instagram is just a login wall. Keep the link, drop those pictures.
   const sharedLink = /https?:\/\//i.test(url) || /https?:\/\//i.test(text);
-  if (files.length > 0 && sharedLink && !files.some((f) => f.type === "application/pdf")) files.length = 0;
+  if (!fromEmail && files.length > 0 && sharedLink && !files.some((f) => f.type === "application/pdf")) files.length = 0;
 
   // From the image branch, any plain text (no link) is her "why" answer, not a note.
-  if (files.length > 0 && !why.trim() && text.trim() && !/https?:\/\//i.test(text)) {
+  if (!fromEmail && files.length > 0 && !why.trim() && text.trim() && !/https?:\/\//i.test(text)) {
     why = text;
     text = "";
   }
@@ -75,6 +79,7 @@ export async function POST(request: Request) {
     .from("items")
     .insert({
       ...fields,
+      ...(fromEmail ? { source_platform: "email" } : {}),
       user_id: keyRow.user_id,
       ...(why.trim() ? { why_answer: why.trim(), why_answered_at: new Date().toISOString() } : {}),
     })

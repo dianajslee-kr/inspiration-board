@@ -26,6 +26,7 @@ export type CaptureResult = {
   why_polished: string;
   role: (typeof ROLES)[number];
   role_confidence: number;
+  related: { ref: number; label: "supports" | "contradicts" | "causes" | "related"; reason: string; confidence: number }[];
 };
 
 export const CAPTURE_SCHEMA = {
@@ -79,6 +80,20 @@ export const CAPTURE_SCHEMA = {
     why_question: { type: "string" },
     role: { type: "string", enum: [...ROLES] },
     role_confidence: { type: "number" },
+    related: {
+      type: "array",
+      maxItems: 3,
+      items: {
+        type: "object",
+        properties: {
+          ref: { type: "integer" },
+          label: { type: "string", enum: ["supports", "contradicts", "causes", "related"] },
+          reason: { type: "string" },
+          confidence: { type: "number" },
+        },
+        required: ["ref", "label", "reason", "confidence"],
+      },
+    },
     why_polished: { type: "string" },
     themes: {
       type: "array",
@@ -90,5 +105,5 @@ export const CAPTURE_SCHEMA = {
       },
     },
   },
-  required: ["images", "title", "summary", "language", "type", "type_confidence", "lenses", "topics", "signals", "why_question", "themes", "why_polished", "role", "role_confidence"],
+  required: ["images", "title", "summary", "language", "type", "type_confidence", "lenses", "topics", "signals", "why_question", "themes", "why_polished", "role", "role_confidence", "related"],
 } as const;

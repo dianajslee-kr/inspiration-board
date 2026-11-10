@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   computeScore,
   CRITERIA,
+  decayFor,
   DEFAULT_WEIGHTS,
   evidenceLevel,
   GATES,
@@ -38,7 +39,10 @@ export type RankRow = {
   suggestions: Partial<Record<Criterion | LensKey, Suggestion>>;
   verdict: string | null;
   supportLinks: number;
-  score: ReturnType<typeof computeScore>;
+  score: ReturnType<typeof computeScore>; // score.score already has decay taken off
+  rawScore: number | null;
+  decay: { points: number; days: number };
+  lastEvidenceAt: string | null;
   gatesPassed: boolean;
   evidence: "high" | "low" | null;
   quadrant: ReturnType<typeof quadrant>;
@@ -52,7 +56,8 @@ export async function loadWeights(db: SupabaseClient): Promise<Weights> {
   return w;
 }
 
-export async function loadRankRows(db: SupabaseClient, opts: { itemIds?: string[] } = {}) {
+export async function loadRankRows(db: SupabaseClient, opts: { itemIds?: string[]; now?: number } = {}) {
+  const now = opts.now ?? Date.now();
   let q = db
     .from("items")
     .select(
@@ -76,9 +81,10 @@ export async function loadRankRows(db: SupabaseClient, opts: { itemIds?: string[
       .in("item_id", ids)
       .eq("status", "done")
       .order("finished_at", { ascending: false }),
-    db.from("links").select("to_item_id, label").in("to_item_id", ids).eq("label", "supports"),
+    db.from("links").select("to_item_id, label, created_at, confirmed").in("to_item_id", ids).eq("label", "supports"),
     db.from("promoted_briefs").select("item_id, promoted_at").in("item_id", ids).order("promoted_at", { ascending: false }),
   ]);
+  const { data: devRows } = await db.from("developments").select("item_id, updated_at").in("item_id", ids).neq("content", "");
   if (scoresRes.error) return { rows: [] as RankRow[], weights, error: scoresRes.error.message };
 
   const one = <T,>(x: T | T[] | null) => (Array.isArray(x) ? x[0] : x);
@@ -115,7 +121,22 @@ export async function loadRankRows(db: SupabaseClient, opts: { itemIds?: string[
 
     const tags = (i.item_tags ?? []).map((t) => one(t.tags)).filter(Boolean) as { name_en: string; kind: string; color: string | null }[];
     const type = tags.find((t) => t.kind === "type");
-    const supportLinks = (linksRes.data ?? []).filter((l) => l.to_item_id === i.id).length;
+    const supports = (linksRes.data ?? []).filter((l) => l.to_item_id === i.id && l.confirmed !== false);
+    const supportLinks = supports.length;
+    const lastEvidenceAt =
+      [
+        ...mine.filter((s) => s.origin === "user").map((s) => s.scored_at),
+        ...gRows.filter((g) => g.origin === "user").map((g) => g.checked_at),
+        ...supports.map((l) => l.created_at as string),
+        ...(enrRes.data ?? []).filter((e) => e.item_id === i.id).map((e) => e.finished_at as string),
+        ...(devRows ?? []).filter((d) => d.item_id === i.id).map((d) => d.updated_at as string),
+      ]
+        .filter(Boolean)
+        .sort()
+        .pop() ?? null;
+    const base = computeScore(scores, weights);
+    const decay = i.stage === "promoted" ? { points: 0, days: 0 } : decayFor(lastEvidenceAt, now);
+    const score = { ...base, score: base.score == null ? null : Math.max(0, base.score - decay.points) };
     const verdict = enr?.verdict ?? null;
     const evidence = evidenceLevel({ provenSpend: scores.proven_spend, seenIt: scores.seen_it, supportLinks, verdict });
     return {
@@ -137,7 +158,10 @@ export async function loadRankRows(db: SupabaseClient, opts: { itemIds?: string[
       suggestions,
       verdict,
       supportLinks,
-      score: computeScore(scores, weights),
+      score,
+      rawScore: base.score,
+      decay,
+      lastEvidenceAt,
       gatesPassed: !!gates.unfair_access?.passed && !!gates.bridge_advantage?.passed,
       evidence,
       quadrant: quadrant(i.conviction_excitement, evidence),

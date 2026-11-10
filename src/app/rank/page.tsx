@@ -128,6 +128,7 @@ async function Leaderboard({ qPromise }: { qPromise: Promise<Q> }) {
               <span className="w-12 shrink-0 text-right">
                 <span className="text-lg font-semibold text-stone-900">{r.score.score}</span>
                 {!r.score.complete && <span className="block text-[10px] text-stone-400">{r.score.scored}/5</span>}
+                {r.decay.points > 0 && <span className="block text-[10px] text-amber-700">−{r.decay.points} stale</span>}
               </span>
             </div>
           ))}

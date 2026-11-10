@@ -68,7 +68,12 @@ WHAT YOU RETURN (JSON only, following the schema)
    A post explaining how a company makes money → model. A post explaining how a community or program
    is run → blueprint.
    role_confidence 0 to 1. Bare links with no readable preview and no images: under 0.4.
-13. confidence (0 to 1) on type, each lens and each topic. If the item is only a bare link
+13. related: 0 to 3 links to OTHER saved items from the list "HER OTHER SAVED ITEMS" (use their #number).
+    Only clear, specific connections a person would agree with — same problem, same market, one is evidence for
+    the other, one contradicts the other. Not just "both are about apps". Fewer is better; [] is fine.
+    label: supports (this item is evidence for that one) | contradicts | causes | related.
+    reason: one short line on the connection. confidence 0 to 1.
+14. confidence (0 to 1) on type, each lens and each topic. If the item is only a bare link
     with no readable preview and no images, keep confidences low (under 0.4).
 
 RULES

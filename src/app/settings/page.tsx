@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { NewKeyForm, RevokeButton } from "./key-controls";
 import { Bookmarklet } from "./bookmarklet";
 import { BackupPanel } from "./backup";
+import { EmailSetup } from "./email-setup";
 import { notionReady } from "@/lib/notion";
 
 async function KeyList() {
@@ -61,6 +62,19 @@ export default function SettingsPage() {
             <KeyList />
           </Suspense>
         </div>
+      </section>
+      <section className="mt-6 rounded-2xl border border-stone-200 bg-white p-5">
+        <h2 className="font-medium text-stone-900">📧 Email to Board (Gmail)</h2>
+        <div className="mt-2">
+          <EmailSetup />
+        </div>
+      </section>
+      <section className="mt-6 rounded-2xl border border-stone-200 bg-white p-5">
+        <h2 className="font-medium text-stone-900">Import</h2>
+        <p className="mt-1 text-sm text-stone-500">
+          Bring in your Instagram saved posts (from Instagram&apos;s export) or many notes at once.{" "}
+          <Link href="/import" className="underline">Open Import →</Link>
+        </p>
       </section>
       <section className="mt-6 rounded-2xl border border-stone-200 bg-white p-5">
         <h2 className="font-medium text-stone-900">Backup</h2>

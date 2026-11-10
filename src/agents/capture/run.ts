@@ -30,6 +30,17 @@ export async function runCaptureAgent(db: SupabaseClient, itemId: string) {
     const topics = tags.filter((t) => t.kind === "topic");
     const { data: themeRows } = await db.from("themes").select("id, name").eq("user_id", item.user_id);
     const themes = (themeRows ?? []) as { id: string; name: string }[];
+    // Other saves the AI may connect this one to (short list keeps the free call small).
+    const { data: otherRows } = await db
+      .from("items")
+      .select("id, title, summary, role")
+      .eq("user_id", item.user_id)
+      .neq("id", item.id)
+      .neq("stage", "archived")
+      .not("title", "is", null)
+      .order("created_at", { ascending: false })
+      .limit(80);
+    const others = (otherRows ?? []) as { id: string; title: string; summary: string | null; role: string | null }[];
 
     // ---- build what the AI sees ----
     const attachments = [...(item.attachments ?? [])].sort((a, b) => a.position - b.position).slice(0, MAX_IMAGES);
@@ -48,6 +59,9 @@ export async function runCaptureAgent(db: SupabaseClient, itemId: string) {
         `ALLOWED LENSES AND SUB-TAGS:\n${lensList}`,
         `EXISTING TOPICS (reuse when possible): ${topics.map((t) => t.name_en).join(", ") || "(none yet)"}`,
         `EXISTING THEMES (reuse exactly when they fit): ${themes.map((t) => t.name).join(" | ") || "(none yet)"}`,
+        `HER OTHER SAVED ITEMS (for "related"; use the #number):\n${
+          others.map((o, n) => `#${n + 1} [${o.role ?? "?"}] ${o.title}${o.summary ? ` — ${o.summary.slice(0, 120)}` : ""}`).join("\n") || "(none yet)"
+        }`,
       ].join("\n\n"),
     });
     for (const [i, a] of attachments.entries()) {
@@ -156,6 +170,33 @@ export async function runCaptureAgent(db: SupabaseClient, itemId: string) {
       await db
         .from("item_themes")
         .upsert({ item_id: item.id, theme_id: theme.id, origin: "ai" }, { onConflict: "item_id,theme_id", ignoreDuplicates: true });
+    }
+
+    // Suggested links (dotted on the Board until Diana accepts). Never re-suggest a pair she dismissed.
+    try {
+      await db.from("links").delete().eq("from_item_id", item.id).eq("origin", "ai").eq("confirmed", false).eq("dismissed", false);
+      const { data: existing } = await db
+        .from("links")
+        .select("from_item_id, to_item_id")
+        .or(`from_item_id.eq.${item.id},to_item_id.eq.${item.id}`);
+      const linked = new Set((existing ?? []).map((l) => (l.from_item_id === item.id ? l.to_item_id : l.from_item_id)));
+      const rowsToAdd = (r.related ?? [])
+        .filter((x) => x.confidence >= 0.6)
+        .map((x) => ({ x, target: others[x.ref - 1] }))
+        .filter(({ target }) => target && !linked.has(target.id))
+        .slice(0, 3)
+        .map(({ x, target }) => ({
+          user_id: item.user_id,
+          from_item_id: item.id,
+          to_item_id: target.id,
+          label: x.label,
+          origin: "ai",
+          confirmed: false,
+          reason: x.reason.slice(0, 300),
+        }));
+      if (rowsToAdd.length) await db.from("links").insert(rowsToAdd);
+    } catch {
+      // links are a bonus; never fail tagging because of them
     }
 
     await db

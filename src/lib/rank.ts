@@ -77,3 +77,15 @@ export function evidenceLevel(opts: { provenSpend?: number; seenIt?: number; sup
   if (signals === 0 && !opts.provenSpend && !opts.seenIt && !opts.supportLinks && !opts.verdict) return null;
   return signals >= 2 ? "high" : "low";
 }
+
+/**
+ * Decay: ideas with no new evidence slowly drop in rank (PRD "Over time").
+ * 4 weeks grace, then −1 point every 2 weeks, at most −15. New scores, supporting posts,
+ * research runs or Develop answers reset the clock.
+ */
+export function decayFor(lastEvidenceAt: string | null, now: number) {
+  if (!lastEvidenceAt) return { points: 0, days: 0 };
+  const days = Math.floor((now - new Date(lastEvidenceAt).getTime()) / 86_400_000);
+  if (days <= 28) return { points: 0, days };
+  return { points: Math.min(15, Math.floor((days - 28) / 14) + 1), days };
+}

@@ -30,11 +30,20 @@ import { createClient } from "@/lib/supabase/client";
 import { afterCapture } from "@/app/actions";
 import { ItemCard, type ItemView } from "@/components/item-card";
 import { ROLE_INFO } from "@/lib/roles";
+import { themeToIdea } from "@/app/board/actions";
 import type { CatalogTag } from "@/components/tag-chips";
 import { AutoRefresh } from "@/components/auto-refresh";
 
 export type ThemeRow = { id: string; name: string; canvas_x: number | null; canvas_y: number | null; color: string | null };
-export type LinkRow = { id: string; from_item_id: string; to_item_id: string; label: string; origin: string };
+export type LinkRow = {
+  id: string;
+  from_item_id: string;
+  to_item_id: string;
+  label: string;
+  origin: string;
+  confirmed?: boolean;
+  reason?: string | null;
+};
 
 const NOTE_W = 200;
 const NOTE_H = 132;
@@ -98,6 +107,8 @@ function NoteCard({ data, selected }: NodeProps<NoteNode>) {
 }
 
 function GroupBox({ data }: NodeProps<GroupNode>) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
   return (
     <div className="h-full w-full rounded-2xl border border-dashed border-stone-300 bg-white/60">
       <div className="flex items-center gap-2 px-4 pt-3 text-sm">
@@ -108,6 +119,23 @@ function GroupBox({ data }: NodeProps<GroupNode>) {
           {data.label}
         </span>
         <span className="text-xs text-stone-400">{data.count}</span>
+        {data.themeId && data.count > 0 && (
+          <button
+            className="nodrag ml-auto rounded-full px-2 py-0.5 text-xs text-violet-700 hover:bg-violet-100"
+            title="Make this whole theme one idea and open it in Develop"
+            disabled={busy}
+            onClick={async () => {
+              if (!confirm(`Turn "${data.label}" (${data.count} notes) into one idea to develop?`)) return;
+              setBusy(true);
+              const r = await themeToIdea(data.themeId!);
+              setBusy(false);
+              if (r.ok) router.push(`/develop/${r.id}`);
+              else alert(r.error);
+            }}
+          >
+            {busy ? "Creating…" : "→ Develop as one idea"}
+          </button>
+        )}
       </div>
     </div>
   );
@@ -209,14 +237,18 @@ const edgeStyle = (label: string) => {
   }
 };
 
+// AI-suggested links are dotted with "?" until accepted (click). Delete = dismiss (never suggested again).
+const isSuggestion = (l: LinkRow) => l.origin === "ai" && l.confirmed === false;
+
 function buildEdges(links: LinkRow[]): Edge[] {
   return links.map((l) => ({
     id: l.id,
     source: l.from_item_id,
     target: l.to_item_id,
-    label: l.label === "used_for" ? "used for" : l.label,
+    label: `${l.label === "used_for" ? "used for" : l.label}${isSuggestion(l) ? " ?" : ""}`,
+    data: { label: l.label, suggestion: isSuggestion(l), reason: l.reason ?? null },
     type: "smoothstep",
-    style: { ...edgeStyle(l.label), strokeWidth: 1.75 },
+    style: { ...edgeStyle(l.label), strokeWidth: 1.75, ...(isSuggestion(l) ? { strokeDasharray: "3 5", opacity: 0.7 } : {}) },
     labelStyle: { fontSize: 11, fill: "#57534e" },
     labelBgStyle: { fill: "#fafaf9" },
     markerEnd: l.label === "causes" || l.label === "supports" || l.label === "used_for" ? { type: MarkerType.ArrowClosed } : undefined,
@@ -322,13 +354,29 @@ function Canvas(props: {
 
   const onEdgeClick = useCallback(
     async (_: unknown, edge: Edge) => {
-      if (String(edge.label) === "used for") return; // reference → idea links keep their meaning
-      const next = LABELS[(LABELS.indexOf(String(edge.label) as (typeof LABELS)[number]) + 1) % LABELS.length];
+      const d = (edge.data ?? {}) as { label?: string; suggestion?: boolean; reason?: string | null };
+      const current = d.label ?? String(edge.label);
+      if (d.suggestion) {
+        // Accept the AI's suggestion as it is.
+        const ok = confirm(`Keep this suggested link?\n\n${d.reason ?? ""}\n\nOK = keep it · Cancel = leave it for now (select + Delete to dismiss)`);
+        if (!ok) return;
+        await supabase.from("links").update({ confirmed: true }).eq("id", edge.id);
+        setEdges((es) =>
+          es.map((e) =>
+            e.id === edge.id
+              ? buildEdges([{ id: e.id, from_item_id: e.source, to_item_id: e.target, label: current, origin: "ai", confirmed: true }])[0]
+              : e,
+          ),
+        );
+        return;
+      }
+      if (current === "used_for") return; // reference → idea links keep their meaning
+      const next = LABELS[(LABELS.indexOf(current as (typeof LABELS)[number]) + 1) % LABELS.length];
       await supabase.from("links").update({ label: next }).eq("id", edge.id);
       setEdges((es) =>
         es.map((e) =>
           e.id === edge.id
-            ? { ...buildEdges([{ id: e.id, from_item_id: e.source, to_item_id: e.target, label: next, origin: "user" }])[0] }
+            ? buildEdges([{ id: e.id, from_item_id: e.source, to_item_id: e.target, label: next, origin: "user", confirmed: true }])[0]
             : e,
         ),
       );
@@ -338,7 +386,10 @@ function Canvas(props: {
 
   const onEdgesDelete = useCallback(
     async (deleted: Edge[]) => {
-      if (deleted.length) await supabase.from("links").delete().in("id", deleted.map((e) => e.id));
+      const dismiss = deleted.filter((e) => (e.data as { suggestion?: boolean } | undefined)?.suggestion).map((e) => e.id);
+      const remove = deleted.filter((e) => !dismiss.includes(e.id)).map((e) => e.id);
+      if (dismiss.length) await supabase.from("links").update({ dismissed: true }).in("id", dismiss);
+      if (remove.length) await supabase.from("links").delete().in("id", remove);
     },
     [supabase],
   );

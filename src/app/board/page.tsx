@@ -11,7 +11,7 @@ async function BoardData() {
     loadCatalog(supabase),
     loadItems(supabase, { limit: 300 }),
     supabase.from("themes").select("id, name, canvas_x, canvas_y, color").order("created_at"),
-    supabase.from("links").select("id, from_item_id, to_item_id, label, origin"),
+    supabase.from("links").select("id, from_item_id, to_item_id, label, origin, confirmed, reason").eq("dismissed", false),
   ]);
   if (error) return <p className="p-4 text-sm text-red-600">Couldn&apos;t load: {error}</p>;
   return (

@@ -4,9 +4,17 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ROLES, ROLE_INFO, linkLabelFor, type Role } from "@/lib/roles";
-import { confirmRole, linkToIdea, listIdeas, setRole, unlink } from "@/app/role-actions";
+import { acceptLink, confirmRole, dismissLink, linkToIdea, listIdeas, setRole, unlink } from "@/app/role-actions";
 
-export type LinkOut = { id: string; label: string; to: { id: string; title: string | null } | null };
+export type LinkOut = {
+  id: string;
+  label: string;
+  origin?: string;
+  confirmed?: boolean;
+  reason?: string | null;
+  dismissed?: boolean;
+  to: { id: string; title: string | null } | null;
+};
 
 export function RoleBar({
   itemId,
@@ -32,7 +40,9 @@ export function RoleBar({
   const info = role ? ROLE_INFO[role] : null;
   const canLink = role === "reference" || role === "blueprint" || role === "evidence";
   const linkWord = role === "evidence" ? "Supports" : "Used for";
-  const mine = links.filter((l) => l.label === "used_for" || l.label === "supports");
+  const isSuggestion = (l: LinkOut) => l.origin === "ai" && l.confirmed === false;
+  const mine = links.filter((l) => !l.dismissed && !isSuggestion(l) && (l.label === "used_for" || l.label === "supports"));
+  const suggested = links.filter((l) => !l.dismissed && isSuggestion(l));
 
   return (
     <div className={`relative flex flex-wrap items-center gap-1.5 text-xs ${pending ? "opacity-60" : ""}`}>
@@ -106,6 +116,23 @@ export function RoleBar({
             >
               {p.role === "model" ? "🔁" : "💡"} {p.title}
             </button>
+          ))}
+        </div>
+      )}
+      {suggested.length > 0 && (
+        <div className="mt-1 flex w-full flex-col gap-1">
+          {suggested.map((l) => (
+            <span key={l.id} className="flex flex-wrap items-center gap-1.5 rounded-lg bg-violet-50 px-2 py-1 text-violet-900">
+              <span className="text-[11px] text-violet-500">AI: {l.label} →</span>
+              <span className="font-medium">{l.to?.title ?? "another save"}</span>
+              {l.reason && <span className="text-violet-700/80">· {l.reason}</span>}
+              <button onClick={() => run(() => acceptLink(l.id))} className="ml-auto text-emerald-700 hover:underline">
+                ✓ Keep
+              </button>
+              <button onClick={() => run(() => dismissLink(l.id))} className="text-stone-400 hover:text-red-600">
+                ✕
+              </button>
+            </span>
           ))}
         </div>
       )}

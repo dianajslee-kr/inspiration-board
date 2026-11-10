@@ -41,3 +41,16 @@ export async function unlink(linkId: string) {
   await supabase.from("links").delete().eq("id", linkId);
   return { ok: true };
 }
+
+/** AI-suggested link: keep it (confirmed) or dismiss it (never suggested again). */
+export async function acceptLink(linkId: string) {
+  const supabase = await createClient();
+  await supabase.from("links").update({ confirmed: true }).eq("id", linkId);
+  return { ok: true };
+}
+
+export async function dismissLink(linkId: string) {
+  const supabase = await createClient();
+  await supabase.from("links").update({ dismissed: true }).eq("id", linkId);
+  return { ok: true };
+}
