@@ -5,7 +5,7 @@
 //   1) every item → one row in a "Inspiration Board backup" database (nightly + "Back up now")
 //   2) each promoted brief → its own Notion page (on Promote)
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { CRITERIA, GATES } from "./rank";
+import { CRITERIA, GATES, LENSES } from "./rank";
 
 const API = "https://api.notion.com/v1";
 const DB_TITLE = "Inspiration Board backup";
@@ -122,7 +122,7 @@ export async function pushBriefToNotion(db: SupabaseClient, briefId: string) {
   const title = `🚀 ${item?.title || item?.raw_content?.slice(0, 60) || "Idea"} — ${b.promoted_at.slice(0, 10)}`;
   const scoreLine = [
     snap.score != null ? `Score ${snap.score}/100` : null,
-    ...Object.entries(snap.scores ?? {}).map(([k, v]) => `${CRITERIA[k as keyof typeof CRITERIA]?.label ?? k}: ${v}/5`),
+    ...Object.entries(snap.scores ?? {}).map(([k, v]) => `${CRITERIA[k as keyof typeof CRITERIA]?.label ?? LENSES[k as keyof typeof LENSES]?.label ?? k}: ${v}/5`),
     ...Object.entries(snap.gates ?? {}).map(([k, v]) => `${GATES[k as keyof typeof GATES]?.label ?? k}: ${v.passed ? "pass" : "fail"}`),
     snap.excitement ? `Excitement ${snap.excitement}/5` : null,
   ]

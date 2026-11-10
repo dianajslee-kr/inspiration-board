@@ -36,7 +36,8 @@ Use ONLY the context. Short, plain sentences. In the language of her notes (Kore
 FIELDS
 - problem: who has it and what hurts (2–3 sentences).
 - observation: at least ONE real observation: a quote, post or behavior FROM THE CONTEXT (her why-answers,
-  linked evidence, research sources). Say where it came from. If there is none, write exactly:
+  linked evidence, research sources). Say where it came from in plain words ("my why-note", "a linked Threads post",
+  "research source: <site>"), never the context's internal labels (like "WHY DIANA SAVED IT"). If there is none, write exactly:
   "(None yet — add one real observation before promoting.)"
 - why_me: which gates and lenses it passes and why (use the gate notes and scores given).
 - riskiest_assumption: the one thing that must be true for this to work.

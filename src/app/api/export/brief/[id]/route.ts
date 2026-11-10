@@ -1,6 +1,6 @@
 // Download a promoted idea's 1-page brief as Markdown (works with Notion import, Google Docs, etc.).
 import { createClient } from "@/lib/supabase/server";
-import { CRITERIA, GATES } from "@/lib/rank";
+import { CRITERIA, GATES, LENSES } from "@/lib/rank";
 
 export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
@@ -22,7 +22,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
     "",
     `**Score:** ${snap.score ?? "—"}/100${snap.excitement ? ` · **Excitement:** ${snap.excitement}/5` : ""}${snap.verdict ? ` · **Research:** ${snap.verdict.replace(/_/g, " ")}` : ""}`,
     ...Object.entries(snap.gates ?? {}).map(([k, v]) => `- ${GATES[k as keyof typeof GATES]?.label ?? k}: ${v.passed ? "pass" : "fail"}${v.note ? ` (${v.note})` : ""}`),
-    ...Object.entries(snap.scores ?? {}).map(([k, v]) => `- ${CRITERIA[k as keyof typeof CRITERIA]?.label ?? k}: ${v}/5`),
+    ...Object.entries(snap.scores ?? {}).map(([k, v]) => `- ${CRITERIA[k as keyof typeof CRITERIA]?.label ?? LENSES[k as keyof typeof LENSES]?.label ?? k}: ${v}/5`),
     "",
     "## 1. Problem",
     b.problem ?? "",

@@ -101,16 +101,16 @@ export async function suggestRank(db: SupabaseClient, itemId: string) {
       required: ["gates", "scores"],
     },
   });
-  const now = new Date().toISOString();
+  // No timestamps here: the database stamps them, so "newest" is always judged by one clock.
   const gates = (data.gates ?? []).filter((g) => g.gate in GATES);
   const scores = (data.scores ?? []).filter((s) => SUGGESTABLE.includes(s.criterion) && s.value >= 1 && s.value <= 5);
   if (gates.length)
     await db.from("gate_checks").insert(
-      gates.map((g) => ({ user_id: item.user_id, item_id: itemId, gate: g.gate, passed: g.passed, note: g.reason.slice(0, 400), origin: "ai_suggested", checked_at: now })),
+      gates.map((g) => ({ user_id: item.user_id, item_id: itemId, gate: g.gate, passed: g.passed, note: g.reason.slice(0, 400), origin: "ai_suggested" })),
     );
   if (scores.length)
     await db.from("scores").insert(
-      scores.map((s) => ({ user_id: item.user_id, item_id: itemId, criterion: s.criterion, value: Math.round(s.value), note: s.reason.slice(0, 400), origin: "ai_suggested", scored_at: now })),
+      scores.map((s) => ({ user_id: item.user_id, item_id: itemId, criterion: s.criterion, value: Math.round(s.value), note: s.reason.slice(0, 400), origin: "ai_suggested" })),
     );
   return { gates: gates.length, scores: scores.length };
 }
