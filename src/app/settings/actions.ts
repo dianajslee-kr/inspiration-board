@@ -20,3 +20,14 @@ export async function revokeCaptureKey(id: string) {
   await supabase.from("capture_keys").update({ revoked_at: new Date().toISOString() }).eq("id", id);
   revalidatePath("/settings");
 }
+
+/** "Back up to Notion now" (same as the nightly backup, for your items only). */
+export async function backUpToNotionNow() {
+  const { syncItemsToNotion } = await import("@/lib/notion");
+  const supabase = await createClient();
+  try {
+    return await syncItemsToNotion(supabase, 40);
+  } catch (e) {
+    return { ok: false as const, error: e instanceof Error ? e.message : String(e) };
+  }
+}

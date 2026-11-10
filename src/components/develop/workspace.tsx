@@ -126,6 +126,9 @@ export function DevelopWorkspace({
                   ? " · queued"
                   : ""}
             </Link>
+            <Link href={`/rank/${idea.id}`} className="rounded-full bg-stone-100 px-2 py-0.5 text-stone-700 hover:bg-stone-200">
+              🏁 Rank
+            </Link>
           </div>
           <h1 className="mt-1 text-lg font-semibold text-stone-900">{idea.title}</h1>
           {idea.why && <p className="mt-1 text-sm text-amber-800">Why · {idea.why}</p>}

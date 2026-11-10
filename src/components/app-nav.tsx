@@ -1,7 +1,7 @@
 // Top bar shared by every page.
 import Link from "next/link";
 
-export function AppNav({ active }: { active: "inbox" | "board" | "library" | "develop" | "settings" | null }) {
+export function AppNav({ active }: { active: "inbox" | "board" | "library" | "develop" | "rank" | "settings" | null }) {
   const tab = (href: string, key: string, label: string) => (
     <Link
       href={href}
@@ -18,6 +18,7 @@ export function AppNav({ active }: { active: "inbox" | "board" | "library" | "de
         {tab("/board", "board", "Board")}
         {tab("/library", "library", "Library")}
         {tab("/develop", "develop", "Develop")}
+        {tab("/rank", "rank", "Rank")}
       </div>
       <nav className="flex items-center gap-4 text-sm text-stone-500">
         <Link href="/settings" className={active === "settings" ? "text-stone-900" : "hover:text-stone-900"}>

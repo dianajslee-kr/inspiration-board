@@ -3,6 +3,8 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { NewKeyForm, RevokeButton } from "./key-controls";
 import { Bookmarklet } from "./bookmarklet";
+import { BackupPanel } from "./backup";
+import { notionReady } from "@/lib/notion";
 
 async function KeyList() {
   const supabase = await createClient();
@@ -59,6 +61,11 @@ export default function SettingsPage() {
             <KeyList />
           </Suspense>
         </div>
+      </section>
+      <section className="mt-6 rounded-2xl border border-stone-200 bg-white p-5">
+        <h2 className="font-medium text-stone-900">Backup</h2>
+        <p className="mt-1 mb-3 text-sm text-stone-500">Your board is yours: download everything, or keep a copy in Notion.</p>
+        <BackupPanel notionConnected={notionReady()} />
       </section>
     </main>
   );
