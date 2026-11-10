@@ -9,6 +9,13 @@ import { useRouter } from "next/navigation";
 import { FRAMEWORKS, FRAMEWORK_BY_KEY, suggestFrameworks, type Field } from "@/agents/develop/frameworks";
 import { acceptField, aiDraft, askMe, clearVoice, endAsk, saveConviction, saveField, voice } from "@/app/develop/actions";
 
+const VERDICT_LABEL: Record<string, string> = {
+  crowded: "Crowded",
+  proven_beatable: "Proven, beatable",
+  open_space: "Open space",
+  dead_for_reason: "Dead for a reason",
+};
+
 export type DevRow = {
   framework_key: string;
   field_key: string;
@@ -38,6 +45,7 @@ export type IdeaHeader = {
   excitement: number | null;
   worthIt: string | null;
   role: string | null;
+  research: { verdict: string | null; status: string | null } | null;
 };
 
 export function DevelopWorkspace({
@@ -107,6 +115,17 @@ export function DevelopWorkspace({
                 source ↗
               </a>
             )}
+            <Link
+              href={`/research/${idea.id}`}
+              className="ml-auto rounded-full bg-stone-900 px-2 py-0.5 text-white hover:bg-stone-700"
+            >
+              🔎 Research
+              {idea.research?.verdict
+                ? ` · ${VERDICT_LABEL[idea.research.verdict] ?? idea.research.verdict}`
+                : idea.research?.status === "queued"
+                  ? " · queued"
+                  : ""}
+            </Link>
           </div>
           <h1 className="mt-1 text-lg font-semibold text-stone-900">{idea.title}</h1>
           {idea.why && <p className="mt-1 text-sm text-amber-800">Why · {idea.why}</p>}

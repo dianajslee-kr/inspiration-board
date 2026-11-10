@@ -11,7 +11,7 @@ async function Workspace({ paramsPromise, searchPromise }: {
 }) {
   const [{ id }, { f }] = await Promise.all([paramsPromise, searchPromise]);
   const supabase = await createClient();
-  const [itemRes, devRes, msgRes] = await Promise.all([
+  const [itemRes, devRes, msgRes, resRes] = await Promise.all([
     supabase
       .from("items")
       .select(
@@ -25,6 +25,7 @@ async function Workspace({ paramsPromise, searchPromise }: {
       .select("id, thread, framework_key, field_key, role, content, created_at")
       .eq("item_id", id)
       .order("created_at"),
+    supabase.from("enrichments").select("status, verdict").eq("item_id", id).order("created_at", { ascending: false }).limit(5),
   ]);
   const item = itemRes.data;
   if (!item) return <p className="text-sm text-stone-500">Idea not found. <Link href="/develop" className="underline">Back</Link></p>;
@@ -57,6 +58,12 @@ async function Workspace({ paramsPromise, searchPromise }: {
     excitement: item.conviction_excitement,
     worthIt: item.conviction_worth_it,
     role: item.role ?? null,
+    research: (() => {
+      const rows = resRes.data ?? [];
+      if (!rows.length) return null;
+      const done = rows.find((r) => r.status === "done");
+      return { verdict: done?.verdict ?? null, status: rows[0].status };
+    })(),
   };
 
   return (
