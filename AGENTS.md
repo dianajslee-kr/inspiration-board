@@ -19,5 +19,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## GitHub (since 2026-11-10)
 Code lives in the private repo `github.com/dianajslee-kr/inspiration-board` (branch `main`). After every phase
 that works: commit, then `git push`. New account / new chat: start by reading `docs/HANDOFF.md`.
-Never commit `.env.local` or any key. Diana's Claude skills + memory backup: private repo `dianajslee-kr/claude-setup`
+Never commit `.env.local` or any key. **Vercel auto-deploys every push to `main`**, and blocks commits whose
+author isn't a GitHub account: commits must be signed `Diana Lee <353098079+dianajslee-kr@users.noreply.github.com>`
+(set in this repo's git config; check with `git config user.email` on a new machine). Run any new SQL migration in
+Supabase BEFORE pushing code that needs it. Diana's Claude skills + memory backup: private repo `dianajslee-kr/claude-setup`
 (`~/Claude/claude-setup/sync.sh` refreshes it).

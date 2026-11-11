@@ -68,7 +68,7 @@ iPhone Shortcut "Save to Board" · Notion backup (connected) · GitHub (this rep
 `SUPABASE_SERVICE_ROLE_KEY` (secret key **app2tryagain**, rotated 2026-11-10 after an exposure; old `default` and
 `app2` deleted), `AI_PROVIDER`, `GEMINI_API_KEY`, `NOTION_TOKEN`, `NOTION_PARENT_PAGE_ID`, `CRON_SECRET`.
 Vercel production has the same. Template: `.env.example`.
-**Gotchas:** read `.env.local` with Node/Python, never `source` it in the shell (a stray space once printed a key);
+**Gotchas:** commits must be signed with Diana's GitHub no-reply email (see AGENTS.md) or Vercel blocks the deploy; read `.env.local` with Node/Python, never `source` it in the shell (a stray space once printed a key);
 the file may lack a trailing newline — check before appending.
 
 ## 8. How to test without Diana's login
