@@ -67,7 +67,7 @@ async function Review() {
     <div className="flex flex-col gap-4">
       <section className="rounded-2xl border border-stone-200 bg-white p-4">
         <p className="text-xs text-stone-400">
-          Since {lastRev ? `your last review (${lastRev.reviewed_at.slice(0, 10)})` : "the last 7 days"}
+          {lastRev ? `Since your last review (${lastRev.reviewed_at.slice(0, 10)})` : "In the last 7 days"}
         </p>
         <p className="mt-1 text-lg text-stone-900">
           You added <b>{newItems.length}</b> item{newItems.length === 1 ? "" : "s"}

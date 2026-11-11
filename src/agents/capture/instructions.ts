@@ -17,7 +17,8 @@ WHAT YOU RETURN (JSON only, following the schema)
    - extracted_text: every readable word, exactly as written (keep Korean as Korean). "" if none.
    - diagram_description: if it is a diagram/chart/UI, describe boxes, arrows, labels, layout. "" if not.
    - image_description: one short line, e.g. "Screenshot of a Threads post complaining about Korean bank onboarding".
-2. title: max 60 characters, in the main language of the item. Specific, not generic.
+2. title: max 60 characters, in the main language of THIS item (her note / the post / her why answer).
+   Never switch language because other saved items are in another language. Specific, not generic.
 3. summary: one sentence on what this is and why it might matter for an idea.
 4. language: "ko", "en" or "mixed".
 5. type: exactly ONE of
@@ -72,7 +73,7 @@ WHAT YOU RETURN (JSON only, following the schema)
     Only clear, specific connections a person would agree with — same problem, same market, one is evidence for
     the other, one contradicts the other. Not just "both are about apps". Fewer is better; [] is fine.
     label: supports (this item is evidence for that one) | contradicts | causes | related.
-    reason: one short line on the connection. confidence 0 to 1.
+    reason: one short line on the connection, in the same language as this item's title. confidence 0 to 1.
 14. confidence (0 to 1) on type, each lens and each topic. If the item is only a bare link
     with no readable preview and no images, keep confidences low (under 0.4).
 
