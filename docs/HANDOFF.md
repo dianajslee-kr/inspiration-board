@@ -42,14 +42,12 @@ iPhone Shortcut "Save to Board" · Notion backup (connected) · GitHub (this rep
 | 3b | ✅ live | **Sort by role** (Diana's 5 roles beside Type): idea / model / evidence / reference / blueprint; Needs sorting; Library tab. Decision: `docs/decisions/2026-11-09-sort-by-role.md` |
 | 4 | ✅ live | Research via **Gemini app Deep Research, copy/paste** (free API key has no Google Search — tested). Claude Code research skill was removed at Diana's request. |
 | 5 | ✅ live | Rank: gates, money rubric 30/25/20/15/10, lenses, conviction beside score, history, AI suggest, Promote 1-page brief, Pass on it, .md/.json export, **Notion backup connected** (nightly 18:00 UTC) |
-| 6 | 🟡 **built + committed, NOT deployed** | AI-suggested links (dotted, accept/dismiss), weekly review + resurfacing (`/review`), rank decay, theme → Develop, Import (Instagram export + bulk notes), Gmail → Board Apps Script (`public/gmail-to-board.gs`) |
+| 6 | ✅ live (2026-11-11) | AI-suggested links (dotted, accept/dismiss), weekly review + resurfacing (`/review`), rank decay, theme → Develop, Import (Instagram export + bulk notes), Gmail → Board Apps Script (`public/gmail-to-board.gs`) |
 
 ## 5. ⚠️ Open to-dos (do these first)
-1. **Run `supabase/migrations/0007_keep_alive.sql`** in Supabase → SQL Editor (safe to re-run). As of 2026-11-10 it
-   had NOT been applied (checked: `links.reason`, `reviews`, `items.imported_from` missing). Session 6 needs it.
-2. After that: test Session 6 with sample data (delete after), then deploy and update `docs/BUILD-PLAN.md`.
+1. ✅ Done 2026-11-11: 0007 SQL run, Session 6 tested and live.
+2. **Deploys are automatic now:** pushing to `main` on GitHub publishes the app (Vercel ↔ GitHub linked). Push only working code; run the SQL migration in Supabase BEFORE pushing code that needs it.
 3. Then: Diana uses the app for ~2 weeks with real ideas → retro (BUILD-PLAN "Then").
-4. Optional: connect Vercel to this GitHub repo for auto-deploy on push.
 5. Small loose ends: `shortcuts/build_shortcut.py` lacks the `url` form field (Diana added it by hand on her phone);
    remove the unused older capture key in Settings.
 6. PRD open questions: money goal / hours / kill rule; long-article splitting; TOK meaning.

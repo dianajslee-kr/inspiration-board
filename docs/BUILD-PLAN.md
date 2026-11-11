@@ -35,7 +35,7 @@ About 4 hours. If short on time, Phase 4 moves to Session 2. Phases 0–3b are t
 | **3b** ✅ | **Sort by role** (decision: `docs/decisions/2026-11-09-sort-by-role.md`): Role beside Type — idea / model / evidence / reference / blueprint, set by the Capture agent; Inbox "Needs sorting" (<0.6 confidence); **Library** tab (References grid, Playbooks, Evidence); "Used for →" / "Supports →" links; Develop only for idea/model/evidence; **Adapt it** framework for models. (0004) |
 | **4** ✅ | **Research, Phase A ($0, Gemini app):** Research page per idea (🔎 on Develop) with 3-step copy → Gemini Deep Research → paste back; honesty checks (`cleanBrief`: unsourced → AI inference, unsourced scores dropped, .tw sources removed); brief view: verdict, 6 sections, 👍/👎 per section, suggested scores, competitors table, numbered sources, history. Tables `enrichments`, `competitors` (0005). Phase B (in-app search) needs Gemini billing. |
 | **5** ✅ | **Rank + Promote:** Rank tab (Next to Build, Leaderboard, compare 2–4, editable weights) · per idea: hard gates, money rubric, lenses, conviction beside score, score history, ✨ AI suggest (Gemini) · Promote 1-page brief (✨ AI draft, needs both gates + a real observation, frozen + dated) · Pass on it (one line why) · exports: brief .md, full backup .json (Settings) · Notion backup built, **off until connected**. Tables 0006. |
-| **6** | **Keep it alive:** weekly review, resurfacing, decay, AI-suggested links, clusters → Develop; Instagram export import; bulk notes import; email forwarding |
+| **6** ✅ | **Keep it alive:** AI-suggested links (dotted, keep/dismiss on Board + cards), weekly review + resurfacing (`/review`, Inbox banner), rank decay (4-week grace, −1 per 2 weeks, max −15), theme → Develop, Import (Instagram saved-posts export + bulk notes), Gmail → Board Apps Script (`public/gmail-to-board.gs`, Settings). Migration 0007. |
 | **Then** | 2 weeks of using it with real ideas → retro. After v1: at most 1 board session per month. |
 
 ## Where we left off (2026-11-09)
@@ -43,7 +43,7 @@ About 4 hours. If short on time, Phase 4 moves to Session 2. Phases 0–3b are t
 - **Diana's to-dos in the app:** sort the 2 posts in Inbox → Needs sorting; delete "Development and server debugging screenshots"; check the decision-log post's role; try a "Used for →" link (needs a Saju clinic idea saved first).
 - **Not tested live while signed in:** Develop buttons and Library linking (tested locally with real data only).
 - **Small loose ends:** add the `url` form field to `shortcuts/build_shortcut.py` (Diana added it by hand on her phone); remove the unused older capture key in Settings; GitHub backup + auto-deploy not set up.
-- **2026-11-10:** Sessions 4 + 5 done. **Next:** Session 6 (keep it alive: weekly review, resurfacing, decay, AI links, IG export import, email). Say "start Session 6".
+- **2026-11-11:** Sessions 4, 5 and 6 done and live. Code on GitHub (`dianajslee-kr/inspiration-board`); **Vercel auto-deploys every push to `main`**. **Next:** 2 weeks of real use → retro.
 - **Notion backup setup (when Diana wants it):** notion.so/profile/integrations → New integration (internal) → copy the secret → in Notion, open the page to back up into → ••• → Connections → add the integration → copy the page link. Put `NOTION_TOKEN` and `NOTION_PARENT_PAGE_ID` in `.env.local` and Vercel (production), redeploy. Nightly cron `/api/cron/notion` (18:00 UTC) uses `CRON_SECRET` (already set on Vercel).
 
 ## Working with Claude Code + Codex
