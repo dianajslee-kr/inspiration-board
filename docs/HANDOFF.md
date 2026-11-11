@@ -79,8 +79,8 @@ data** before deploying.
 
 ## 9. First message to send on the new account
 > Read docs/HANDOFF.md, AGENTS.md, docs/PRD.md and docs/BUILD-PLAN.md in ~/Claude/Projects/D-Insight/inspiration-board.
-> You're my Vibe Coding Instructor, startup coach and lead PM for this project. Give me a 5-line status, then let's
-> finish Session 6 (I'll run the 0007 SQL when you're ready).
+> You're my Vibe Coding Instructor, startup coach and lead PM for this project. Give me a 5-line status, then help me
+> review how the app is working with my real ideas (all 6 sessions are live).
 
 ## 10. Where everything lives
 - Project: `~/Claude/Projects/D-Insight/inspiration-board` (this repo, GitHub private `inspiration-board`)
