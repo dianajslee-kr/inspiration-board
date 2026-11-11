@@ -1,5 +1,5 @@
 // Save to Board: opens the Board's capture window with this page's link + any selected text.
-// Same as the bookmark button, but works with a keyboard shortcut (⌥⇧S) and on pages that block bookmarklets.
+// Same as the bookmark button, but works with a keyboard shortcut (⌥⇧Z) and on pages that block bookmarklets.
 // It only reads the page you're on, only when you press it (Chrome's "activeTab" permission).
 const BOARD = "https://inspiration-board-one.vercel.app";
 
