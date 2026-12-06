@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dog Buddy Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE playful but tidy: a toy laid over a real browsing page
+   IDEA a Pinterest-like board you're scrolling, with a pet that lives in the corner and eats what you like
+   PICTURE the pin wall is the page; the dog buddy is the hero object, big, bottom-right, always visible
+   COLOUR white ground, pastel pins, caramel dog #c98a4b, ink #1f1b17, accent leaf #2f8f5b for "saved"
+   TYPE Figtree 800 for titles, Figtree 400/600 for text
+   LAYOUT laptop: slim top bar, masonry wall, dog fixed bottom-right with its bubble panel above; phone: 2 columns, dog smaller, tap-then-tap */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141210);--ink:light-dark(#1f1b17,#f3eee8);--soft:light-dark(#6b625a,#b9afa5);--line:light-dark(#ece6df,#2c2722);--panel:light-dark(#ffffff,#1e1b18);--dog:#c98a4b;--dogd:#9a6232;--ok:#2f8f5b;--chip:light-dark(#f4efe9,#2a2521)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:12px max(4vw,16px);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top h1{font-size:clamp(20px,3vw,26px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
+.search{flex:1 1 260px;max-width:460px;padding:10px 14px;border-radius:999px;background:var(--chip);color:var(--soft);font-size:15px}
+.tray{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:15px;min-height:44px}
+.tray b{background:var(--ok);color:#fff;border-radius:999px;padding:1px 9px;font-size:14px}
+.how{padding:14px max(4vw,16px) 0;color:var(--soft);font-size:15px;max-width:900px}
+.how strong{color:var(--ink)}
+.wall{columns:4 220px;column-gap:16px;padding:16px max(4vw,16px) 220px}
+.pin{break-inside:avoid;margin:0 0 16px;border-radius:16px;overflow:hidden;position:relative;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:transform .15s,box-shadow .15s;border:2px solid transparent}
+.pin:hover{transform:translateY(-2px)}
+.pin.lift{border-color:var(--dog);transform:scale(.97)}
+.pin.done::after{content:"Saved";position:absolute;top:10px;left:10px;background:var(--ok);color:#fff;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px}
+.pin svg{display:block;width:100%;height:auto}
+.pin p{margin:0;padding:8px 4px 2px;font-size:14px;font-weight:600}
+.ghost{position:fixed;z-index:30;width:110px;border-radius:12px;overflow:hidden;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .45s cubic-bezier(.5,-.2,.6,1),opacity .45s}
+.ghost svg{display:block;width:100%;height:auto}
+.buddy{position:fixed;right:max(2vw,12px);bottom:max(2vw,12px);z-index:20;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
+.dogbtn{pointer-events:auto;width:clamp(120px,16vw,170px);aspect-ratio:1;border:0;background:none;padding:0;position:relative}
+.dogbtn:focus-visible{outline:3px solid var(--dog);outline-offset:4px;border-radius:50%}
+.dogbtn svg{width:100%;height:100%;overflow:visible}
+.say{pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:14px 14px 4px 14px;padding:6px 12px;font-weight:600;font-size:15px;opacity:0;transform:translateY(6px);transition:.2s}
+.say.on{opacity:1;transform:none}
+.panel{pointer-events:auto;width:min(320px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 12px 32px rgba(0,0,0,.12);display:none}
+.panel.on{display:block}
+.panel h2{font-size:15px;margin:0 0 2px;font-weight:600}
+.panel .sub{font-size:13px;color:var(--soft);margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:8px 13px;font-size:14px;min-height:38px}
+.chip.on{background:var(--dog);border-color:var(--dog);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.ghostbtn{border:0;background:none;color:var(--soft);font-size:14px;padding:8px 6px;min-height:40px}
+.ghostbtn:hover{color:var(--ink)}
+.donebtn{margin-left:auto;border:0;background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 16px;font-weight:600;min-height:40px}
+.add{display:none;gap:6px;margin-top:10px}
+.add.on{display:flex}
+.add input{flex:1;font:inherit;font-size:16px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.drawer{position:fixed;top:68px;right:max(4vw,16px);z-index:6;width:min(340px,calc(100vw - 32px));max-height:60vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;display:none;box-shadow:0 12px 32px rgba(0,0,0,.12)}
+.drawer.on{display:block}
+.drawer h3{margin:0 0 8px;font-size:15px}
+.it{display:grid;grid-template-columns:48px 1fr;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.it svg{width:48px;height:48px;border-radius:8px;display:block}
+.it small{display:block;color:var(--soft)}
+.empty{color:var(--soft);font-size:14px}
+.sample{color:var(--soft);font-size:13px;padding:0 max(4vw,16px)}
+@media(max-width:600px){.wall{columns:2 140px;column-gap:10px}.pin{margin-bottom:10px}.top h1{font-size:20px}}
+@media(prefers-reduced-motion:no-preference){.idle{animation:bob 2.6s ease-in-out infinite}.tail{animation:wag .5s ease-in-out infinite alternate;transform-origin:150px 150px}.chew .jaw{animation:chew .16s ease-in-out 4 alternate}.happy .tail{animation-duration:.18s}}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes wag{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+@keyframes chew{to{transform:scaleY(.4)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Pinboard</h1>
+  <div class="search">instagram feed aesthetic</div>
+  <button class="tray" id="trayBtn" aria-expanded="false">Saved to Board · Personal brand IG <b id="count">0</b></button>
+</header>
+<p class="how"><strong>Try it:</strong> drag any pin onto the dog to feed it. On a phone, tap a pin, then tap the dog. Tap a few word bubbles, or ignore them and keep feeding.</p>
+<main class="wall" id="wall"></main>
+<p class="sample">Prototype with made-up sample pins. Nothing is saved to your real Board.</p>
+<div class="drawer" id="drawer"><h3>Saved this session</h3><div id="list"><p class="empty">Nothing yet. Feed the dog a pin.</p></div></div>
+
+<div class="buddy" id="buddy">
+  <section class="panel" id="panel" aria-live="polite">
+    <h2 id="pTitle">Why did this catch your eye?</h2>
+    <p class="sub">Tap any that fit. Optional, you can skip.</p>
+    <div class="chips" id="chips"></div>
+    <form class="add" id="addForm"><input id="addInput" placeholder="Your own word" maxlength="30" aria-label="Your own word"><button class="donebtn" type="submit">Add</button></form>
+    <div class="row">
+      <button class="ghostbtn" id="refresh" type="button">↻ Other words</button>
+      <button class="ghostbtn" id="addBtn" type="button">+ My own</button>
+      <button class="donebtn" id="done" type="button">Done</button>
+    </div>
+  </section>
+  <div class="say" id="say">Yum, got it!</div>
+  <button class="dogbtn" id="dog" aria-label="Dog buddy: drop or tap a pin here to save it">
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <g id="dogArt" class="idle">
+        <ellipse cx="100" cy="188" rx="58" ry="8" fill="#000" opacity=".12"/>
+        <path class="tail" d="M150 150 q30 -10 26 -40" stroke="var(--dogd)" stroke-width="12" fill="none" stroke-linecap="round"/>
+        <ellipse cx="100" cy="150" rx="56" ry="38" fill="var(--dog)"/>
+        <ellipse cx="100" cy="160" rx="30" ry="22" fill="#f3dcc2"/>
+        <rect x="64" y="168" width="18" height="22" rx="9" fill="var(--dogd)"/>
+        <rect x="118" y="168" width="18" height="22" rx="9" fill="var(--dogd)"/>
+        <circle cx="100" cy="88" r="50" fill="var(--dog)"/>
+        <path d="M56 62 q-22 10 -14 56 q14 6 22 -14 z" fill="var(--dogd)"/>
+        <path d="M144 62 q22 10 14 56 q-14 6 -22 -14 z" fill="var(--dogd)"/>
+        <ellipse cx="100" cy="108" rx="30" ry="22" fill="#f3dcc2"/>
+        <g id="eyes"><circle cx="82" cy="82" r="6" fill="#1f1b17"/><circle cx="118" cy="82" r="6" fill="#1f1b17"/><circle cx="84" cy="80" r="2" fill="#fff"/><circle cx="120" cy="80" r="2" fill="#fff"/></g>
+        <path id="happyEyes" d="M75 84 q7 -8 14 0 M111 84 q7 -8 14 0" stroke="#1f1b17" stroke-width="4" fill="none" stroke-linecap="round" opacity="0"/>
+        <ellipse cx="100" cy="98" rx="9" ry="6" fill="#1f1b17"/>
+        <g class="jaw" style="transform-origin:100px 112px"><ellipse id="mouth" cx="100" cy="116" rx="10" ry="3" fill="#7a2f2f"/></g>
+        <circle cx="74" cy="104" r="6" fill="#f2a3a3" opacity=".7"/><circle cx="126" cy="104" r="6" fill="#f2a3a3" opacity=".7"/>
+      </g>
+    </svg>
+  </button>
+</div>
+
+<script>
+{
+const pins=[
+ {t:"Beige grid feed",k:"grid",c:["#efe4d6","#d9c7b0","#bfa98d","#f7f1ea"],h:260,w:[["muted tones","beige","9-grid layout","calm","consistent filter","white space"],["neutral palette","soft light","cohesive feed","minimal","texture","quiet luxury"]]},
+ {t:"Editorial serif quote",k:"serif",c:["#f6f3ee","#1f1b17","#b5543c"],h:200,w:[["typography","serif","quote card","editorial","bold statement","text-led"],["magazine feel","contrast","voice","storytelling","headline","black + white"]]},
+ {t:"Film photo portrait",k:"circle",c:["#d8c3a5","#8e6f52","#f1e6d8"],h:300,w:[["film grain","warm","personal","candid","analog","face-forward"],["nostalgic","soft focus","human","everyday","vlog still","natural light"]]},
+ {t:"Pastel color blocks",k:"blocks",c:["#f7d6e0","#cde7f0","#e8e1f7","#fbe8c8"],h:220,w:[["pastel","playful","color blocking","friendly","soft","approachable"],["candy colors","geometric","light","fresh","youthful","bright"]]},
+ {t:"Moody night desk",k:"dark",c:["#1b1a24","#3b3550","#f2c36b"],h:280,w:[["dark mode","moody","cozy","night","focus","warm glow"],["late night work","atmosphere","contrast","intimate","cinematic","calm"]]},
+ {t:"UX research carousel",k:"stripes",c:["#ffffff","#2f6bd6","#e7eefc","#1f1b17"],h:240,w:[["carousel","educational","diagram","clean","UX tips","save-worthy"],["infographic","step by step","blue accent","structured","explainer","credible"]]},
+ {t:"Handwritten notes",k:"zine",c:["#fffaf0","#1f1b17","#e86a4a"],h:230,w:[["handwritten","notebook","raw","personal voice","sketch","process"],["journal","doodle","authentic","messy-real","behind the scenes","warm"]]},
+ {t:"Chrome Y2K type",k:"chrome",c:["#d9dde6","#9aa3b5","#5d6577","#ffffff"],h:250,w:[["Y2K","chrome","futuristic","bold","trendy","metallic"],["retro tech","glossy","loud","gen Z","3D type","statement"]]},
+ {t:"Café flat lay",k:"circle",c:["#f3ebe2","#a86f43","#5e3b26"],h:210,w:[["flat lay","café","lifestyle","warm tones","routine","cozy"],["coffee","texture","morning","slow living","earthy","aesthetic"]]},
+ {t:"Collage zine page",k:"zine",c:["#f1ede4","#2a2a2a","#d84f3e","#f2c14e"],h:290,w:[["collage","zine","layered","creative","cut-paper","eclectic"],["DIY","mixed media","energetic","art-school","bold color","texture"]]},
+ {t:"Minimal white space",k:"grid",c:["#ffffff","#f2f2f2","#1f1b17","#cfcfcf"],h:190,w:[["white space","minimal","clean","calm","airy","premium"],["less is more","simple","quiet","modern","gallery feel","focus"]]},
+ {t:"Bold color statement",k:"blocks",c:["#ff5a36","#ffd23f","#2b59c3","#1f1b17"],h:240,w:[["bold color","confident","graphic","high contrast","pop","eye-catching"],["primary colors","energetic","poster","loud","brand-forward","playful"]]}
+];
+const art=(p,w,h)=>{const[a,b,c,d]=p.c;let s=`<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg"><rect width="${w}" height="${h}" fill="${a}"/>`;
+ if(p.k==="grid"){const g=w/3-8;for(let i=0;i<9;i++)s+=`<rect x="${6+(i%3)*(g+6)}" y="${h/2-1.5*g-6+Math.floor(i/3)*(g+6)}" width="${g}" height="${g}" rx="4" fill="${[b,c,d||b][i%3]}"/>`}
+ if(p.k==="serif")s+=`<text x="${w/2}" y="${h/2}" text-anchor="middle" font-family="Georgia,serif" font-size="${w/7}" fill="${b}">“Design is</text><text x="${w/2}" y="${h/2+w/6}" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="${w/7}" fill="${c}">listening.”</text>`;
+ if(p.k==="circle")s+=`<circle cx="${w/2}" cy="${h*.45}" r="${w*.28}" fill="${b}"/><circle cx="${w/2}" cy="${h*.45}" r="${w*.14}" fill="${c}"/><rect x="0" y="${h*.82}" width="${w}" height="${h*.18}" fill="${c}" opacity=".5"/>`;
+ if(p.k==="blocks"){s+=`<rect x="0" y="0" width="${w*.55}" height="${h*.6}" fill="${b}"/><rect x="${w*.55}" y="${h*.3}" width="${w*.45}" height="${h*.7}" fill="${c}"/><rect x="${w*.1}" y="${h*.65}" width="${w*.35}" height="${h*.25}" fill="${d}"/>`}
+ if(p.k==="dark")s+=`<rect x="${w*.15}" y="${h*.55}" width="${w*.7}" height="${h*.08}" rx="3" fill="${b}"/><circle cx="${w*.72}" cy="${h*.32}" r="${w*.12}" fill="${c}" opacity=".85"/><rect x="${w*.25}" y="${h*.35}" width="${w*.32}" height="${h*.2}" rx="4" fill="${b}"/>`;
+ if(p.k==="stripes"){for(let i=0;i<4;i++)s+=`<rect x="${w*.12}" y="${h*.18+i*h*.17}" width="${w*.76}" height="${h*.11}" rx="6" fill="${i===0?b:c}"/>`;s+=`<circle cx="${w*.2}" cy="${h*.24}" r="${w*.03}" fill="${a}"/>`}
+ if(p.k==="zine"){s+=`<rect x="${w*.1}" y="${h*.12}" width="${w*.5}" height="${h*.4}" fill="${c}" transform="rotate(-6 ${w*.35} ${h*.3})"/><rect x="${w*.42}" y="${h*.42}" width="${w*.46}" height="${h*.38}" fill="${d||b}" opacity=".9" transform="rotate(5 ${w*.6} ${h*.6})"/><path d="M${w*.12} ${h*.86} q${w*.2} -${h*.08} ${w*.4} 0 t${w*.36} 0" stroke="${b}" stroke-width="3" fill="none"/>`}
+ if(p.k==="chrome")s+=`<text x="${w/2}" y="${h*.58}" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="${w/4.2}" fill="${c}" stroke="${d}" stroke-width="2">2K</text><ellipse cx="${w/2}" cy="${h*.82}" rx="${w*.3}" ry="${h*.04}" fill="${b}"/>`;
+ return s+"</svg>"};
+const $=id=>document.getElementById(id);
+const wall=$("wall"),dog=$("dog"),dogArt=$("dogArt"),panel=$("panel"),chips=$("chips"),say=$("say");
+wall.innerHTML=pins.map((p,i)=>`<figure class="pin" data-i="${i}" tabindex="0">${art(p,220,p.h)}<p>${p.t}</p></figure>`).join("");
+const saved=[];let current=null,lifted=null,drag=null;
+function feed(i,fromEl){
+  if(saved.some(s=>s.i===i)){talk("Already have that one!");return}
+  const p=pins[i],item={i,set:0,picked:[],own:[]};saved.push(item);current=item;
+  const rect=(fromEl||wall.querySelector(`[data-i="${i}"]`)).getBoundingClientRect(),d=dog.getBoundingClientRect();
+  const g=document.createElement("div");g.className="ghost";g.innerHTML=art(p,220,p.h);g.style.left=rect.left+"px";g.style.top=rect.top+"px";document.body.appendChild(g);
+  requestAnimationFrame(()=>{g.style.transform=`translate(${d.left+d.width/2-rect.left-55}px,${d.top+d.height*.55-rect.top-40}px) scale(.15)`;g.style.opacity=".2"});
+  setTimeout(()=>{g.remove();chew();wall.querySelector(`[data-i="${i}"]`).classList.add("done");$("count").textContent=saved.length;showPanel();renderList()},460);
+}
+function chew(){dogArt.classList.add("chew","happy");$("eyes").style.opacity=0;$("happyEyes").style.opacity=1;talk(["Yum, got it!","Saved!","Ooh, nice one.","Got it, keep going!"][saved.length%4]);
+  setTimeout(()=>{dogArt.classList.remove("chew","happy");$("eyes").style.opacity=1;$("happyEyes").style.opacity=0},1400)}
+let sayT;function talk(t){say.textContent=t;say.classList.add("on");clearTimeout(sayT);sayT=setTimeout(()=>say.classList.remove("on"),1600)}
+function hungry(on){$("mouth").setAttribute("ry",on?12:3);$("mouth").setAttribute("rx",on?14:10)}
+function showPanel(){const p=pins[current.i];$("pTitle").textContent=p.t;$("addForm").classList.remove("on");renderChips();panel.classList.add("on")}
+function renderChips(){const p=pins[current.i],words=[...new Set([...current.picked,...p.w[current.set],...current.own])];
+  chips.innerHTML=words.map(w=>`<button type="button" class="chip${current.picked.includes(w)?" on":""}" data-w="${w.replace(/"/g,"&quot;")}">${w.replace(/</g,"&lt;")}</button>`).join("")}
+chips.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const w=b.dataset.w;current.picked=current.picked.includes(w)?current.picked.filter(x=>x!==w):[...current.picked,w];renderChips();renderList()});
+$("refresh").onclick=()=>{current.set=1-current.set;renderChips()};
+$("addBtn").onclick=()=>{$("addForm").classList.toggle("on");$("addInput").focus()};
+$("addForm").addEventListener("submit",e=>{e.preventDefault();const v=$("addInput").value.trim();if(!v)return;if(!current.own.includes(v))current.own.push(v);if(!current.picked.includes(v))current.picked.push(v);$("addInput").value="";renderChips();renderList()});
+$("done").onclick=()=>{panel.classList.remove("on");talk(current.picked.length?"Tagged. Thanks!":"No worries, tag it later.")};
+function renderList(){$("list").innerHTML=saved.length?saved.slice().reverse().map(s=>{const p=pins[s.i];return `<div class="it">${art(p,220,220)}<div>${p.t}<small>${s.picked.length?s.picked.join(" · "):"No words yet, tag later"}</small></div></div>`}).join(""):'<p class="empty">Nothing yet. Feed the dog a pin.</p>'}
+$("trayBtn").onclick=()=>{const on=$("drawer").classList.toggle("on");$("trayBtn").setAttribute("aria-expanded",on)};
+// Mouse: drag a pin onto the dog. Touch and keyboard: tap/Enter a pin, then tap the dog.
+const overDog=(x,y)=>{const d=dog.getBoundingClientRect();return x>d.left-20&&x<d.right+20&&y>d.top-20&&y<d.bottom+20};
+wall.addEventListener("pointerdown",e=>{const el=e.target.closest(".pin");if(!el||e.pointerType!=="mouse")return;drag={el,i:+el.dataset.i,x:e.clientX,y:e.clientY,g:null};e.preventDefault()});
+window.addEventListener("pointermove",e=>{if(!drag)return;if(!drag.g&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5){drag.g=document.createElement("div");drag.g.className="ghost";drag.g.style.transition="none";drag.g.innerHTML=art(pins[drag.i],220,pins[drag.i].h);document.body.appendChild(drag.g)}
+  if(drag.g){drag.g.style.left=e.clientX-55+"px";drag.g.style.top=e.clientY-40+"px";hungry(overDog(e.clientX,e.clientY))}});
+window.addEventListener("pointerup",e=>{if(!drag)return;const d=drag;drag=null;hungry(false);if(d.g){d.g.remove();if(overDog(e.clientX,e.clientY))feed(d.i,d.el)}else lift(d.el)});
+function lift(el){wall.querySelectorAll(".pin.lift").forEach(p=>p.classList.remove("lift"));if(lifted===el){lifted=null;return}lifted=el;el.classList.add("lift");hungry(true);talk("Tap me to save it!")}
+wall.addEventListener("click",e=>{const el=e.target.closest(".pin");if(el&&e.pointerType&&e.pointerType!=="mouse")lift(el)});
+wall.addEventListener("keydown",e=>{const el=e.target.closest(".pin");if(el&&(e.key==="Enter"||e.key===" ")){e.preventDefault();lift(el)}});
+dog.onclick=()=>{if(lifted){const el=lifted;lifted=null;el.classList.remove("lift");hungry(false);feed(+el.dataset.i,el)}else talk("Drag a pin onto me!")};
+}
+</script>
+</body>
+</html>

@@ -58,3 +58,10 @@ to gather and work with inspiration while thinking out loud.
 
 ## Candidate changes
 (filled during synthesis)
+
+## Prototype (2026-12-06)
+Clickable dog-buddy prototype: `docs/prototypes/dog-buddy.html` (published privately as "Dog Buddy Prototype").
+Tests: drag (mouse) or tap-then-tap (touch/keyboard) to feed; "got it" reaction; optional keyword bubbles
+(multi-select, ↻ other words keeps picked ones, + my own, Done); skipping = "tag later"; session tray with count.
+Sample pins are made up; nothing saves to the real Board. Next: Diana plays with it, then decide what goes into the
+Chrome extension for real.
