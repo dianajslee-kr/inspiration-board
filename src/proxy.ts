@@ -34,6 +34,7 @@ export async function proxy(request: NextRequest) {
     path.startsWith("/login") ||
     path.startsWith("/auth") ||
     path.startsWith("/api/capture") ||
+    path.startsWith("/api/keywords") || // capture-key auth inside
     path.startsWith("/api/cron/") || // checks its own CRON_SECRET
     path === "/manifest.webmanifest" ||
     path.startsWith("/icon") ||

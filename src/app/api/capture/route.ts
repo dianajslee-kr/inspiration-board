@@ -1,13 +1,14 @@
 // The "one door" for captures that don't come from the signed-in web page:
-// iPhone Shortcut, bookmarklet, and later email forwarding.
+// iPhone Shortcut, Chrome extension dog buddy (source=buddy), Gmail script (source=email).
 //
 // POST /api/capture
 //   Header:  Authorization: Bearer ibk_...   (your capture key)
 //   Body:    multipart/form-data  — text, url, why, image (one or more files)
 //        or  application/json     — { text, url, why }
+//   Optional: source ("buddy" | "email"), collection ("Personal brand IG" → joins that theme)
 import { NextResponse, after } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { hashKey } from "@/lib/capture/keys";
+import { addToCollection, checkCaptureKey } from "@/lib/capture/auth";
 import { detectCapture } from "@/lib/capture/detect";
 import { enrichLink } from "@/lib/capture/enrich-link";
 import { runCaptureAgent } from "@/agents/capture/run";
@@ -15,22 +16,15 @@ import { runCaptureAgent } from "@/agents/capture/run";
 const MAX_BYTES = 10 * 1024 * 1024;
 
 export async function POST(request: Request) {
-  const auth = request.headers.get("authorization") ?? "";
-  const key = auth.replace(/^Bearer\s+/i, "").trim();
-  if (!key.startsWith("ibk_")) return NextResponse.json({ error: "Missing capture key" }, { status: 401 });
-
   const db = createAdminClient();
-  const { data: keyRow } = await db
-    .from("capture_keys")
-    .select("id, user_id, revoked_at")
-    .eq("key_hash", hashKey(key))
-    .maybeSingle();
-  if (!keyRow || keyRow.revoked_at) return NextResponse.json({ error: "Invalid capture key" }, { status: 401 });
+  const keyRow = await checkCaptureKey(db, request);
+  if (!keyRow) return NextResponse.json({ error: "Missing or invalid capture key" }, { status: 401 });
 
   let text = "";
   let url = "";
   let why = "";
   let source = "";
+  let collection = "";
   const files: File[] = [];
   const type = request.headers.get("content-type") ?? "";
   if (type.includes("multipart/form-data")) {
@@ -39,6 +33,7 @@ export async function POST(request: Request) {
     url = String(form.get("url") ?? "");
     why = String(form.get("why") ?? "");
     source = String(form.get("source") ?? "");
+    collection = String(form.get("collection") ?? "");
     // Accept files under any field name (iPhone Shortcuts may send "image", "image[]", "file"…).
     for (const [, v] of form.entries()) if (v instanceof File && v.size > 0) files.push(v);
   } else {
@@ -47,8 +42,10 @@ export async function POST(request: Request) {
     url = String(body.url ?? "");
     why = String(body.why ?? "");
     source = String(body.source ?? "");
+    collection = String(body.collection ?? "");
   }
-  const fromEmail = source === "email"; // Gmail script: keep text as the note and keep attachments
+  // Gmail script and dog buddy send real images WITH a link: keep both, and text is a note/page title, not a "why".
+  const fromEmail = source === "email" || source === "buddy";
 
   // Shortcuts sometimes send the *name* of a variable instead of its value. Ignore those.
   const placeholder = /^(ask for input|provided input|shortcut input|text|why)$/i;
@@ -79,7 +76,7 @@ export async function POST(request: Request) {
     .from("items")
     .insert({
       ...fields,
-      ...(fromEmail ? { source_platform: "email" } : {}),
+      ...(source === "email" ? { source_platform: "email" } : {}),
       user_id: keyRow.user_id,
       ...(why.trim() ? { why_answer: why.trim(), why_answered_at: new Date().toISOString() } : {}),
     })
@@ -105,6 +102,8 @@ export async function POST(request: Request) {
       position: i,
     });
   }
+
+  if (collection.trim()) await addToCollection(db, keyRow.user_id, item.id, collection);
 
   await db.from("capture_keys").update({ last_used_at: new Date().toISOString() }).eq("id", keyRow.id);
 

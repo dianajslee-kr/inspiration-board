@@ -1,10 +1,13 @@
 {
   "manifest_version": 3,
   "name": "Save to Board",
-  "version": "1.0.0",
-  "description": "Save the current page (and any selected text) to Diana's Inspiration Board. Shortcut: Option+Shift+Z.",
-  "permissions": ["activeTab", "scripting"],
+  "version": "1.1.0",
+  "description": "Diana's Inspiration Board: a dog buddy you feed pictures to (drag & drop on any site), plus Option+Shift+Z to save the current page.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["<all_urls>"],
   "background": { "service_worker": "background.js" },
+  "content_scripts": [{ "matches": ["http://*/*", "https://*/*"], "js": ["content.js"], "run_at": "document_idle" }],
+  "options_page": "options.html",
   "action": {
     "default_title": "Save to Board (⌥⇧Z)",
     "default_icon": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" }
