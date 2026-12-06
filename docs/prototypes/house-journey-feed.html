@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>House Journey Feed</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE calm, personal, a sketch to react to
+   IDEA a phone showing a profile grid that reads like walking up to a house: greenery, gate, door, windows
+   PICTURE the phone mockup itself, large, with each row's role written beside it
+   COLOUR white ground; rows tinted green, stone, coral, plum; ink #1f1b17
+   TYPE Figtree
+   LAYOUT laptop: phone left, row guide right; phone: phone first, guide below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121014);--ink:light-dark(#1f1b17,#f2eef4);--soft:light-dark(#6b625a,#b3aab9);--line:light-dark(#ece6df,#2c2730);--phone:light-dark(#ffffff,#1b1820)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:start;max-width:1100px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;font-weight:800}
+.lead{color:var(--soft);margin:0 0 24px;max-width:52ch}
+.phone{border:10px solid var(--ink);border-radius:40px;background:var(--phone);overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,.12)}
+.bar{display:flex;justify-content:space-between;padding:10px 18px 4px;font-size:12px;font-weight:600}
+.prof{display:grid;grid-template-columns:72px 1fr;gap:14px;align-items:center;padding:8px 16px}
+.av{width:72px;height:72px;border-radius:50%;background:conic-gradient(#7b3f8c,#c2578a,#7b3f8c);padding:3px}
+.av div{width:100%;height:100%;border-radius:50%;background:#e9dcef;display:grid;place-items:center;font-weight:800;color:#5a2b68}
+.stats{display:flex;justify-content:space-around;text-align:center;font-size:12px;color:var(--soft)}
+.stats b{display:block;font-size:15px;color:var(--ink)}
+.bio{padding:2px 16px 10px;font-size:13px}
+.bio b{display:block}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 16px 12px}
+.btns span{background:light-dark(#efefef,#2a2630);border-radius:8px;text-align:center;font-size:13px;font-weight:600;padding:6px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.t{aspect-ratio:1;display:grid;place-items:center;text-align:center;font-size:11px;font-weight:600;padding:6px;position:relative}
+.g{background:#cfe3cf;color:#22452a}.g2{background:#b7d4ba;color:#22452a}
+.s{background:#e6e0d8;color:#4a4038}
+.d{background:#f3c9b8;color:#6e2d18}
+.w{background:#e3d3ec;color:#4b2259}.w2{background:#d3b6e2;color:#4b2259}
+.pin::after{content:"pinned";position:absolute;top:4px;right:5px;font-size:9px;font-weight:600;opacity:.7}
+.guide{display:flex;flex-direction:column;gap:14px}
+.step{display:grid;grid-template-columns:14px 1fr;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px}
+.dot{width:14px;height:14px;border-radius:4px;margin-top:5px}
+.step h2{font-size:17px;margin:0;line-height:1.3}
+.step p{margin:2px 0 0;color:var(--soft);font-size:15px}
+.note{font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding-top:14px}
+.note b{color:var(--ink)}
+@media(max-width:760px){.band{grid-template-columns:minmax(0,1fr)}.phone{max-width:380px;margin:0 auto;width:100%}}
+</style>
+</head>
+<body>
+<main class="band">
+  <div class="phone" aria-label="Profile page mockup">
+    <div class="bar"><span>9:41</span><span>yourhandle</span><span>•••</span></div>
+    <div class="prof"><div class="av"><div>D</div></div>
+      <div class="stats"><span><b>15</b>posts</span><span><b>—</b>followers</span><span><b>—</b>following</span></div></div>
+    <div class="bio"><b>Diana · UX researcher</b>Design thoughts, research inspiration, culture and stories.</div>
+    <div class="btns"><span>Follow</span><span>Message</span></div>
+    <div class="grid">
+      <div class="t g pin">greenery<br>mood</div><div class="t g2 pin">greenery<br>calm</div><div class="t g pin">greenery<br>texture</div>
+      <div class="t s">gate<br>hello, I'm Diana</div><div class="t s">gate<br>what I post</div><div class="t s">gate<br>my lens</div>
+      <div class="t d">door<br>save this guide</div><div class="t d">door<br>follow for more</div><div class="t d">door<br>ask me</div>
+      <div class="t w">window<br>UX POV</div><div class="t w2">window<br>research story</div><div class="t w">window<br>culture insight</div>
+      <div class="t w2">window<br>design thought</div><div class="t w">window<br>job-hunt diary</div><div class="t w2">window<br>vlog still</div>
+    </div>
+  </div>
+  <div>
+    <h1>Your feed as a walk up to the house</h1>
+    <p class="lead">A visitor scrolls from the top. Each row brings them one step closer to you. Labels are my guess at what each step means; change any of them.</p>
+    <div class="guide">
+      <div class="step"><span class="dot" style="background:#b7d4ba"></span><div><h2>1 · Greenery</h2><p>The approach. Mood, calm, texture. Sets the feeling before any words.</p></div></div>
+      <div class="step"><span class="dot" style="background:#e6e0d8"></span><div><h2>2 · Gate</h2><p>The threshold. Who you are and what this page is about.</p></div></div>
+      <div class="step"><span class="dot" style="background:#f3c9b8"></span><div><h2>3 · Door</h2><p>The invitation. Posts that ask to be saved, followed or answered.</p></div></div>
+      <div class="step"><span class="dot" style="background:#d3b6e2"></span><div><h2>4–5 · Windows</h2><p>Glimpses inside. Your UX POV, research stories, culture insights, job-hunt diary.</p></div></div>
+      <p class="note"><b>One catch:</b> the newest post always shows at the top-left. To keep this order, post windows first and greenery last, or use your 3 pinned posts as the greenery row (shown here as pinned).</p>
+      <p class="note">Sketch only. Colours are placeholders until we pull your real purple and plum-pink palette from your website.</p>
+    </div>
+  </div>
+</main>
+</body>
+</html>
