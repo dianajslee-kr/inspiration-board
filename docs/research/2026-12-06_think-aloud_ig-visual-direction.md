@@ -52,6 +52,7 @@ to gather and work with inspiration while thinking out loud.
 | P2 | **Collection mode**: "I'm collecting for: Personal brand IG" so every save goes into that project until switched off. | 6 |
 | P2 | **Show the picture immediately** (or a placeholder that fills in) after a link save. | 4 |
 | P3 | **Ask-about-my-board chat**: explain a brand's choice; name visual patterns/bias; suggest something outside her taste. Best built as the Claude connector. | 5 |
+| Parked | **Goal progress count** ("2 of 5 for Instagram feed aesthetics"): Board suggests how many saves are enough to form themes; she can set her own target (e.g. 8). Diana paused this idea mid-thought (voice, after wrap-up). | 6 |
 | Watch | Pinterest support (pin.it links worked); Pinterest share on iPhone untested. | 2 |
 
 
