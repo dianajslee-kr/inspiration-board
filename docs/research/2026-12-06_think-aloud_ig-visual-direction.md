@@ -34,6 +34,7 @@ to gather and work with inspiration while thinking out loud.
 | 11 | Pattern spotting | Wants to be told e.g. "most of these use muted tones": "be aware of the visual bias [I'm] creating." Also wants nudges outside her usual taste. | Reflective mirror + challenger. Strong fit with identity discovery. | reflection |
 | 12 | Priority | Of: fast save, keyword bubbles, grouping, chat → "the very first one" (fast save). One tap, no copy-paste. | Capture is the bottleneck; everything else depends on it. | priority |
 | 13 | Delight idea | A cute **floating dog buddy** over any page: drag an image onto it to "feed" it, it says "got it," keyword bubbles pop up there; skipping bubbles is fine (tag later). | One-drag capture that never blocks the next grab, with playful feedback. Fixes rows 3, 4 and 5 at once. | delight, capture |
+| 14 | Why-question (app + Shortcut), follow-up by voice | "It keeps asking why I saved this… I need to write a complete sentence… it's just hard to describe exactly why." | The why prompt expects a finished sentence, but the reason is often a hunch. Same root as rows 5 and 7. Dog buddy now uses bubbles; the Inbox capture box and iPhone Shortcut still ask for typed sentences. | why-friction |
 
 ## Emerging insights
 1. **Capture cost decides everything.** In a browsing mood, she picks whatever is one click. The Board lost to Pinterest's native save because it needed copy → switch → paste. She ranked fast saving as the #1 priority.
