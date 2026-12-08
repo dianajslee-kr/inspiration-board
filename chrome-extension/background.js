@@ -14,6 +14,18 @@ chrome.action.onClicked.addListener(async (tab) => {
   chrome.windows.create({ url: `${BOARD}/capture?url=${encodeURIComponent(url)}&text=${encodeURIComponent(selected)}`, type: "popup", width: 560, height: 680 });
 });
 
+// Right-click any image → "Save image to Board" (for images you can't drag).
+chrome.runtime.onInstalled.addListener(() => {
+  chrome.contextMenus.create({ id: "saveImage", title: "Save image to Board", contexts: ["image"] });
+});
+chrome.contextMenus.onClicked.addListener(async (info, tab) => {
+  if (info.menuItemId !== "saveImage" || !tab?.id) return;
+  const tell = (msg) => chrome.tabs.sendMessage(tab.id, msg).catch(() => {});
+  tell({ type: "busy" });
+  const r = await save({ imageUrl: info.srcUrl, link: info.linkUrl || "", pageUrl: info.pageUrl || tab.url, title: tab.title });
+  tell(r.ok ? { type: "savedElsewhere", id: r.id, thumb: info.srcUrl, title: tab.title } : r.needKey ? { type: "needKey" } : { type: "failed", error: r.error });
+});
+
 chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
   handle(msg).then(reply, (e) => reply({ ok: false, error: String(e?.message || e) }));
   return true; // answer asynchronously

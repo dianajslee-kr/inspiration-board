@@ -91,7 +91,7 @@
   });
   $(".tuck").onclick = (e) => { e.stopPropagation(); wrap.classList.add("tucked"); chrome.storage.local.get({ hiddenOn: [] }, ({ hiddenOn }) => chrome.storage.local.set({ hiddenOn: [...new Set([...hiddenOn, site])] })); };
   $(".tab").onclick = () => { wrap.classList.remove("tucked"); chrome.storage.local.get({ hiddenOn: [] }, ({ hiddenOn }) => chrome.storage.local.set({ hiddenOn: hiddenOn.filter((h) => h !== site) })); };
-  dogBtn.onclick = () => talk(cur ? "Feed me another!" : "Drag a picture onto me!");
+  dogBtn.onclick = () => { armedUntil = Date.now() + 30000; talk("Paste an image now (⌘V), or drag one onto me.", 4000); };
 
   // What was dropped?
   const abs = (u) => { try { return new URL(u, location.href).href; } catch { return null; } };
@@ -126,16 +126,41 @@
     happy(); talk("Nom… saving!", 4000);
     const thumb = dataUrl || d.imageUrl || "";
     const r = await send({ type: "save", dataUrl, imageUrl: dataUrl ? null : d.imageUrl, link: d.link, text: d.text, pageUrl: location.href, title: document.title });
+    afterSave(r, thumb, d.text ? d.text.slice(0, 60) : document.title || "Saved");
+  });
+
+  function afterSave(r, thumb, title) {
     if (r.needKey) return needKey();
     if (!r.ok) return talk("Oops: " + (r.error || "couldn't save"), 4000);
     saves++; const c = $(".count"); c.textContent = saves; c.classList.add("on");
     talk(["Yum, got it!", "Saved!", "Ooh, nice one.", "Got it, keep going!"][saves % 4]);
     cur = { id: r.id, shown: [], picked: [], own: [] };
-    const t = $(".thumb"); t.src = thumb; t.style.visibility = thumb ? "visible" : "hidden";
-    $(".ttl").textContent = d.text ? d.text.slice(0, 60) : document.title || "Saved";
+    const t = $(".thumb"); t.src = thumb || ""; t.style.visibility = thumb ? "visible" : "hidden";
+    $(".ttl").textContent = title || "Saved";
     form.classList.remove("on"); panel.classList.add("on");
     loadWords();
+  }
+
+  // Right-click "Save image to Board" happens in the background; show the result here.
+  chrome.runtime.onMessage.addListener(async (m) => {
+    if (m.type === "busy") { wrap.classList.remove("tucked"); await finishPrevious(); happy(); talk("Nom… saving!", 4000); }
+    if (m.type === "savedElsewhere") afterSave({ ok: true, id: m.id }, m.thumb, m.title);
+    if (m.type === "needKey") needKey();
+    if (m.type === "failed") talk("Oops: " + (m.error || "couldn't save"), 4000);
   });
+
+  // Click the dog, then ⌘V: for images you can only copy (or a ⌃⌘⇧4 screenshot).
+  let armedUntil = 0;
+  document.addEventListener("paste", async (e) => {
+    if (Date.now() > armedUntil) return;
+    const f = [...(e.clipboardData?.files || [])].find((x) => x.type.startsWith("image/"));
+    if (!f) { talk("No image on the clipboard. Right-click the image → Copy Image, or ⌃⌘⇧4."); return; }
+    e.preventDefault(); e.stopPropagation(); armedUntil = 0;
+    const dataUrl = await readFile(f);
+    await finishPrevious(); happy(); talk("Nom… saving!", 4000);
+    const r = await send({ type: "save", dataUrl, pageUrl: location.href, title: document.title });
+    afterSave(r, dataUrl, document.title || "Pasted image");
+  }, true);
 
   async function loadWords() {
     const mine = cur; chipsEl.innerHTML = '<span class="wait">Thinking of words…</span>';
