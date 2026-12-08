@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keyword Whiteboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool, calm and tactile
+   IDEA a real whiteboard on a studio wall: sticky notes grouped by category, a bucket in the corner for old notes
+   PICTURE the board itself, full width, with sticky keywords you can pin, shuffle and pull back from the bucket
+   COLOUR whiteboard white, plum #5e2a6e for the personal brand, sticky pastels per category, red-ish for "steer clear"
+   TYPE Figtree for UI, Caveat for handwritten stickies
+   LAYOUT laptop: project tabs top, brief card left, board right; phone: tabs, brief, board stacked */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1f6,#141118);--board:light-dark(#ffffff,#1d1922);--ink:light-dark(#1f1b22,#f1ecf4);--soft:light-dark(#6c6472,#b3aab9);--line:light-dark(#e4dde9,#302a37);--plum:#5e2a6e;--warn:light-dark(#8a4b00,#f3b56b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1200px;margin:0 auto;padding:20px max(4vw,16px) 40px}
+h1{font-size:clamp(26px,3.6vw,38px);line-height:1.05;letter-spacing:-.02em;margin:0 0 4px;font-weight:800}
+.lead{color:var(--soft);margin:0 0 16px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tab{border:1px solid var(--line);background:var(--board);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:600}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab small{font-weight:400;opacity:.75}
+.grid{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:16px;align-items:start}
+.brief{background:var(--board);border:1px solid var(--line);border-radius:16px;padding:16px}
+.brief h2{font-size:16px;margin:0 0 8px}
+.file{display:flex;gap:10px;align-items:center;padding:10px;border:1px dashed var(--line);border-radius:12px}
+.file b{display:block;font-size:14px;overflow-wrap:anywhere}
+.file small{color:var(--soft)}
+.ic{width:34px;height:40px;border-radius:6px;background:var(--plum);flex:none;position:relative}
+.ic::after{content:"MD";position:absolute;bottom:5px;left:0;right:0;text-align:center;color:#fff;font-size:10px;font-weight:700}
+.flag{margin-top:10px;font-size:14px;padding:8px 10px;border-radius:10px;background:light-dark(#f2ecf6,#2a2331)}
+.flag.warn{background:light-dark(#fff3e0,#33260f);color:var(--warn)}
+.lens{margin-top:12px;font-size:14px;color:var(--soft)}
+.board{background:var(--board);border:1px solid var(--line);border-radius:16px;padding:16px;position:relative;min-height:440px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.bar h2{font-size:16px;margin:0 auto 0 0}
+.btn{border:0;border-radius:999px;padding:8px 16px;min-height:40px;font-weight:600;background:var(--ink);color:var(--bg)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;padding-bottom:70px}
+.col h3{font-size:13px;color:var(--soft);margin:0 0 8px;font-weight:600}
+.stk{display:block;width:100%;text-align:left;border:0;border-radius:4px;padding:10px 12px;margin:0 0 8px;font:600 21px/1.15 Caveat,cursive;color:#2b2230;box-shadow:0 2px 0 rgba(0,0,0,.08);transform:rotate(var(--r));transition:transform .15s}
+.stk:hover{transform:rotate(0) scale(1.03)}
+.stk.pin{outline:2px solid var(--plum);outline-offset:2px}
+.stk.pin::after{content:" · pinned";font:600 12px Figtree,sans-serif;color:#5e2a6e}
+.c0{background:#f6d6e4}.c1{background:#e7dcf6}.c2{background:#d9ecf6}.c3{background:#fbe9c6}.c4{background:#f8d2cc}
+.bucket{position:absolute;right:16px;bottom:16px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:calc(100% - 32px)}
+.bk{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--board);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:600}
+.bk svg{width:22px;height:22px}
+.tray{display:none;width:min(360px,calc(100vw - 64px));max-height:220px;overflow:auto;background:var(--board);border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 12px 28px rgba(0,0,0,.14)}
+.tray.on{display:block}
+.tray p{margin:0 0 6px;font-size:13px;color:var(--soft)}
+.old{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 10px;margin:0 6px 6px 0;font-size:14px;background:transparent}
+.old:hover{background:var(--bg)}
+.note{font-size:13px;color:var(--soft);margin-top:14px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Keyword whiteboard</h1>
+  <p class="lead">One brief per project. Attach it, get about 10 words by category, and keep them in view while you browse.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="grid">
+    <aside class="brief" id="brief"></aside>
+    <section class="board">
+      <div class="bar"><h2 id="setTitle">Your lens</h2>
+        <button class="btn ghost" id="pinHelp" type="button">Tap a note to pin it</button>
+        <button class="btn" id="shuffle" type="button">↻ Shuffle</button></div>
+      <div class="cols" id="cols"></div>
+      <div class="bucket"><div class="tray" id="tray"></div>
+        <button class="bk" id="bkBtn" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h16l-1.6 11a2 2 0 0 1-2 1.7H7.6a2 2 0 0 1-2-1.7z"/><path d="M8 8a4 4 0 0 1 8 0"/></svg>Bucket <span id="bkN">0</span></button></div>
+    </section>
+  </div>
+  <p class="note">Sketch with made-up sample words. The personal-brand words come from what you said about your page, not a real brief yet. The dog buddy would carry this lens to Pinterest and Instagram.</p>
+</div>
+<script>
+{
+const cats=["Personality","Feel","Visual","Voice","Steer clear"];
+const projects=[
+ {name:"Personal brand IG",tag:"you",file:"personal-brand-direction.md",updated:"Dec 8",flag:"Personal project · free AI is OK",warn:false,
+  sets:[
+   [["curious","warm","candid"],["thoughtful","editorial"],["plum + lilac","film grain","soft serif"],["storytelling","plain talk"],["hustle-bro tone","stock-photo gloss"]],
+   [["witty","grounded","observant"],["intimate","calm"],["notebook texture","big type","muted plum"],["honest diary","behind the scenes"],["guru voice","neon gradients"]],
+   [["generous","sharp","human"],["slow","reflective"],["lots of white space","handwriting","café light"],["first person","small stories"],["perfect flat lays","clickbait"]]]},
+ {name:"GiWise",tag:"client",file:"brand-strategy-recommendations-2026-11-26.md",updated:"Nov 26",flag:"Client project · no free AI (Claude only)",warn:"Palette changed on Nov 27 (green + persimmon). This brief still says amber. Update it?",
+  sets:[
+   [["confident","earnest","hands-on"],["release and balance","calm clarity"],["herb green","ink-line drawings","persimmon accents"],["body words: press, feel, flow"],["red-and-gold clichés","white lab coat"]],
+   [["direct","rooted","warm guide"],["steady","low glare"],["paper texture","flow lines","soft daylight"],["short plain sentences","talk to 'you'"],["anatomy drawings","miracle claims"]]]}
+];
+const st=projects.map(()=>({set:0,pinned:[],bucket:[]}));
+let cur=0;
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rot=w=>{let h=0;for(const c of w)h=(h*31+c.charCodeAt(0))%97;return((h%5)-2)*.6+"deg"};
+function words(){const p=projects[cur],s=st[cur],base=p.sets[s.set];
+  return cats.map((c,i)=>{const pinned=s.pinned.filter(x=>x.cat===i).map(x=>x.w);return[...new Set([...pinned,...base[i]])]})}
+function render(){
+  const p=projects[cur],s=st[cur];
+  $("tabs").innerHTML=projects.map((q,i)=>`<button class="tab${i===cur?" on":""}" data-i="${i}" type="button">${esc(q.name)} <small>· ${q.tag}</small></button>`).join("")+`<button class="tab" type="button" disabled>+ New project</button>`;
+  $("brief").innerHTML=`<h2>Project brief</h2><div class="file"><span class="ic"></span><div><b>${esc(p.file)}</b><small>Updated ${p.updated}</small></div></div>
+   <div class="flag">${esc(p.flag)}</div>${p.warn?`<div class="flag warn">${esc(p.warn)}</div>`:""}
+   <p class="lens">Switching projects swaps this lens, where the dog files your saves, and what the AI keeps in mind when it searches.</p>`;
+  const w=words();let n=0;
+  $("cols").innerHTML=cats.map((c,i)=>`<div class="col"><h3>${c}</h3>${w[i].map(x=>{n++;const pin=s.pinned.some(y=>y.w===x);return `<button class="stk c${i}${pin?" pin":""}" style="--r:${rot(x)}" data-c="${i}" data-w="${esc(x)}" type="button">${esc(x)}</button>`}).join("")}</div>`).join("");
+  $("setTitle").textContent=`Your lens · ${n} words`;
+  $("bkN").textContent=s.bucket.length;
+  $("tray").innerHTML=s.bucket.length?`<p>Old words. Tap one to bring it back (it gets pinned).</p>`+s.bucket.map(x=>`<button class="old" data-c="${x.cat}" data-w="${esc(x.w)}" type="button">${esc(x.w)}</button>`).join(""):"<p>Empty. Words you shuffle away land here.</p>";
+}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b){cur=+b.dataset.i;$("tray").classList.remove("on");render()}});
+$("cols").addEventListener("click",e=>{const b=e.target.closest(".stk");if(!b)return;const s=st[cur],w=b.dataset.w,c=+b.dataset.c;
+  s.pinned=s.pinned.some(x=>x.w===w)?s.pinned.filter(x=>x.w!==w):[...s.pinned,{w,cat:c}];render()});
+$("shuffle").onclick=()=>{const p=projects[cur],s=st[cur],w=words();
+  w.forEach((list,i)=>list.forEach(x=>{if(!s.pinned.some(y=>y.w===x)&&!s.bucket.some(y=>y.w===x))s.bucket.unshift({w:x,cat:i})}));
+  s.set=(s.set+1)%p.sets.length;
+  const now=new Set(words().flat());s.bucket=s.bucket.filter(x=>!now.has(x.w));render()};
+$("bkBtn").onclick=()=>{const on=$("tray").classList.toggle("on");$("bkBtn").setAttribute("aria-expanded",on)};
+$("tray").addEventListener("click",e=>{const b=e.target.closest(".old");if(!b)return;const s=st[cur],w=b.dataset.w;
+  s.bucket=s.bucket.filter(x=>x.w!==w);if(!s.pinned.some(x=>x.w===w))s.pinned.push({w,cat:+b.dataset.c});render()});
+$("pinHelp").onclick=()=>{$("pinHelp").textContent="Pinned notes stay when you shuffle"};
+render();
+}
+</script>
+</body>
+</html>
